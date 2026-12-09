@@ -109,7 +109,7 @@ async function listBackups(onProgress) {
   }
   out.sort((a, b) => b.date.localeCompare(a.date));
   const seen = new Set();
-  for (const b of out) { const k = `${b.kind}|${b.owner}|${b.drive}`; b.newest = !seen.has(k); seen.add(k); }
+  for (const b of out) { const k = `${b.kind}|${String(b.owner).toLowerCase()}|${b.drive}`; b.newest = !seen.has(k); seen.add(k); }
   return out;
 }
 
