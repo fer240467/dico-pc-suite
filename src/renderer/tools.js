@@ -561,7 +561,14 @@ function snRenderWbk() {
       <span class="tb-dim">${esc(b.owner)}</span><span class="tb-dim">${esc(b.drive)}</span><span class="r">${fmt(b.size)}</span>
       <button class="dv-link" data-reveal="${esc(b.path)}">Abrir</button></label>`).join('')}</div>`;
   $$('[data-wbk]', list).forEach((c) => c.addEventListener('change', () => { c.checked ? sn.wbkSel.add(c.dataset.wbk) : sn.wbkSel.delete(c.dataset.wbk); snTotals(); }));
-  $$('[data-reveal]', list).forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); api.openPath(b.dataset.reveal); }));
+  // Las carpetas de copias de Windows solo las abre el sistema ("Acceso denegado"):
+  // se abre el disco con la carpeta raiz de la copia seleccionada, que si se puede ver.
+  $$('[data-reveal]', list).forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    const p = b.dataset.reveal, m = p.match(/^(.*?\\WindowsImageBackup)(\\|$)/i);
+    if (m) api.reveal(m[1]);
+    else { const raiz = p.split('\\').slice(0, 2).join('\\'); api.reveal(raiz && raiz !== p ? raiz : p); }
+  }));
   snTotals();
 }
 async function snLoad(force) {
