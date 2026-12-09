@@ -569,3 +569,36 @@ label.tb-tr:hover, .tb-pick:hover { background: #424856; }
 /* El texto del avance siempre en un renglón: si es largo (rutas) se corta con "…" y la barra no salta */
 .progress { width: 100%; }
 .progress [data-ptext] { display: block; width: min(680px, 92%); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.4em; }
+
+/* ---------- Avance: una sola barra 3D (v2.3.1) ----------
+   El titulo queda fijo ("Analizando..."); el detalle que cambia (rutas, pasos) va al globito
+   de la barra, asi nada salta ni ocupa varias lineas. */
+.progress { gap: 14px; }
+.progress .ring { display: none; }
+.pbar { width: min(520px, 90%); height: 26px; border-radius: 99px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(255,255,255,.07));
+  border: 1px solid rgba(110,231,255,.28);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.08), 0 0 18px rgba(110,231,255,.08); }
+.pbar i { inset: 3px auto 3px 3px; width: 3%; border-radius: 99px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.6) 0%, rgba(255,255,255,.15) 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,.22) 100%),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.16) 0 9px, transparent 9px 18px),
+    linear-gradient(90deg, #22d3ee, #6ee7ff 45%, #a78bfa);
+  background-size: auto, 25.5px 25.5px, auto;
+  box-shadow: 0 0 14px rgba(110,231,255,.6), inset 0 -2px 3px rgba(0,0,0,.25);
+  animation: pbar-rayas .9s linear infinite; transition: width .4s ease; }
+@keyframes pbar-rayas { to { background-position: 0 0, 25.5px 0, 0 0; } }
+.pbar b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 700; color: #fff; letter-spacing: .3px; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); pointer-events: none; }
+/* sin porcentaje conocido: la barra va y viene */
+.pbar:not(.con-pct) i { width: 34%; animation: pbar-rayas .9s linear infinite, pbar-ida 1.5s ease-in-out infinite alternate; }
+@keyframes pbar-ida { from { left: 3px; } to { left: calc(66% - 3px); } }
+.m-note .pbar { width: 260px; height: 18px; }
+/* barras de las tarjetas del inicio, con el mismo brillo */
+.card-bar .track { height: 10px; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(255,255,255,.06)); box-shadow: inset 0 2px 4px rgba(0,0,0,.6); border: 1px solid rgba(110,231,255,.2); }
+.card-bar i { inset: 1px auto 1px 1px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 50%, rgba(0,0,0,.2)), linear-gradient(90deg, #22d3ee, #6ee7ff 45%, #a78bfa);
+  box-shadow: 0 0 8px rgba(110,231,255,.5); }
+.card-bar.done i { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 50%, rgba(0,0,0,.2)), #34d399; }
+@media (prefers-reduced-motion: reduce) { .pbar i, .pbar:not(.con-pct) i { animation: none; } }
