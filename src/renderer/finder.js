@@ -60,9 +60,11 @@ async function buildIndex(drives, bg = false) {
   building = true; bgMode = bg; renderDrives();
   $('#fdCancel').classList.remove('hidden');
   $('#fdStatus').textContent = bg ? 'Actualizando el índice solo, en segundo plano… (podés seguir buscando)' : 'Indexando…';
+  const fb = $('#fdBar'); fb.classList.remove('hidden', 'con-pct'); $('[data-ppct]', fb).textContent = ''; fb.title = '';
   const r = await api.finderIndex(list);
   bgMode = false;
   building = false;
+  $('#fdBar').classList.add('hidden');
   $('#fdCancel').classList.add('hidden');
   if (!r.ok) { $('#fdStatus').textContent = r.error === 'Cancelado' ? 'Indexado cancelado.' : 'Error: ' + r.error; await loadDrives(); return; }
   const tot = r.data.reduce((s, x) => s + x.count, 0);
@@ -74,7 +76,11 @@ async function buildIndex(drives, bg = false) {
 
 api.onFinder((p) => {
   if (!building) return;
-  $('#fdStatus').innerHTML = `${bgMode ? 'Actualizando solo (podés seguir buscando)' : 'Indexando'} <b>${esc(p.drive)}:</b> · ${p.items.toLocaleString('es')} elementos · <span class="fd-cur">${esc(p.current)}</span>`;
+  // Texto fijo + barra 3D con la cantidad adentro; la ruta actual va al globito de la barra
+  $('#fdStatus').innerHTML = `${bgMode ? 'Actualizando solo (podés seguir buscando)' : 'Indexando'} <b>${esc(p.drive)}:</b>…`;
+  const fb = $('#fdBar'); fb.classList.remove('hidden');
+  $('[data-ppct]', fb).textContent = `${p.items.toLocaleString('es')} elementos`;
+  fb.title = p.current || '';
 });
 
 function icon(r) {
