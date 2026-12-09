@@ -554,10 +554,10 @@ function snRenderShadows() {
 function snRenderWbk() {
   const list = $('#snList');
   if (!sn.wbk.length) { list.innerHTML = '<div class="empty"><h3>Sin copias</h3><p>No se encontraron copias de seguridad de Windows en tus discos.</p></div>'; snTotals(); return; }
-  list.innerHTML = `<p class="dv-head">La más reciente de cada equipo está señalada: los botones automáticos nunca la borran.</p><div class="tb">
+  list.innerHTML = `<p class="dv-head">Marcada como <b>última</b>: la copia más nueva de cada tipo, equipo y disco. Los botones automáticos nunca la borran.</p><div class="tb">
     <div class="tb-tr tb-th wbk-cols"><span></span><span>Fecha</span><span>Tipo</span><span>Equipo</span><span>Disco</span><span class="r">Tamaño</span><span></span></div>
     ${sn.wbk.map((b) => `<label class="tb-tr wbk-cols" title="${esc(b.path)}"><input type="checkbox" class="st-check" data-wbk="${esc(b.path)}" ${sn.wbkSel.has(b.path) ? 'checked' : ''}>
-      <span class="tb-name">${fmtDate(b.date)} ${b.newest ? '<span class="badge alta">la más reciente</span>' : ''}</span><span class="tb-dim">${esc(b.kind)}</span>
+      <span class="tb-name">${fmtDate(b.date)} ${b.newest ? '<span class="badge alta" title="La más nueva de este tipo, equipo y disco">última</span>' : ''}</span><span class="tb-dim">${esc(b.kind)}</span>
       <span class="tb-dim">${esc(b.owner)}</span><span class="tb-dim">${esc(b.drive)}</span><span class="r">${fmt(b.size)}</span>
       <button class="dv-link" data-reveal="${esc(b.path)}">Abrir</button></label>`).join('')}</div>`;
   $$('[data-wbk]', list).forEach((c) => c.addEventListener('change', () => { c.checked ? sn.wbkSel.add(c.dataset.wbk) : sn.wbkSel.delete(c.dataset.wbk); snTotals(); }));
