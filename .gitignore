@@ -1,0 +1,23 @@
+# Repositorio publico: solo se sube lo que esta en esta lista (todo lo demas queda local)
+/*
+!/.gitignore
+!/.github/
+!/LICENSE
+!/README.md
+!/PRIVACY.md
+!/package.json
+!/package-lock.json
+!/build/
+!/src/
+!/sensores/
+!/abrir-limpiador.cmd
+!/crear-instalador.cmd
+!/probar-registro.cmd
+!/probar-registro.ps1
+
+# se generan al armar
+/src/bin/
+/sensores/obj/
+/sensores/out/
+/sensores/*.log
+node_modules/

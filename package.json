@@ -1,0 +1,72 @@
+{
+  "name": "limpiador-dico",
+  "productName": "Dico PC Suite",
+  "version": "2.3.0",
+  "description": "Dico PC Suite: limpieza, diagnóstico, discos, buscador de archivos, desinstalador, drivers, reparación de Windows, desbloquear archivos, monitor y copias para Windows.",
+  "main": "src/main.js",
+  "author": "Fernando Montouliu",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "dico.limpiador",
+    "directories": {
+      "output": "release"
+    },
+    "productName": "Dico PC Suite",
+    "files": [
+      "src/**/*",
+      "!src/bin/**/*.pdb",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/ps/**",
+      "src/rules/**",
+      "src/bin/**",
+      "src/core/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "requestedExecutionLevel": "requireAdministrator",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Dico PC Suite",
+      "artifactName": "DicoPCSuite-Setup-${version}.exe",
+      "installerIcon": "build/installer.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "DicoPCSuite-Portable-${version}.exe",
+      "requestExecutionLevel": "admin"
+    },
+    "copyright": "Copyright © 2026 Fernando Montouliu",
+    "publish": null
+  }
+}

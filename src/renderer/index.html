@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <title>Dico PC Suite</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+  <canvas id="scene"></canvas>
+  <div class="titlebar"><span class="brand-dot"></span> Dico PC Suite</div>
+
+  <div class="shell">
+    <nav class="sidebar glass">
+      <div class="logo">
+        <div class="logo-mark"></div>
+        <div><b>Dico</b><small>PC Suite</small></div>
+      </div>
+      <button class="nav active" data-view="home"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></svg></span> Resumen</button>
+      <button class="nav" data-view="tuneup"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span> Puesta a punto <em data-badge="tuneup"></em></button>
+      <button class="nav" data-view="optimize"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span> Diagnóstico <em data-badge="optimize"></em></button>
+      <button class="nav" data-view="monitor"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/><path d="M12 16h.01"/></svg></span> Monitor en vivo</button>
+      <button class="nav" data-view="fans"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 3 2 2 4-1 1.5-3 2.5-6 3"/><path d="M14 12c4 0 7 1 7 4 0 2-2 3-4 2-1.5-1-2.5-3-3-6"/><path d="M12 14c0 4-1 7-4 7-2 0-3-2-2-4 1-1.5 3-2.5 6-3"/><path d="M10 12c-4 0-7-1-7-4 0-2 2-3 4-2 1.5 1 2.5 3 3 6"/></svg></span> Ventiladores</button>
+      <button class="nav" data-view="privacy"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span> Privacidad <em data-badge="privacy"></em></button>
+      <button class="nav" data-view="registry"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></span> Registro y restos <em data-badge="registry"></em></button>
+      <button class="nav" data-view="junk"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></span> Archivos basura <em data-badge="junk"></em></button>
+      <button class="nav" data-view="dupes"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span> Duplicados</button>
+      <button class="nav" data-view="finder"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span> Buscador en discos</button>
+      <button class="nav" data-view="startup"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></span> Inicio de Windows</button>
+      <button class="nav" data-view="devices"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg></span> Dispositivos</button>
+      <button class="nav" data-view="drivers"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span> Drivers</button>
+      <button class="nav" data-view="repair"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span> Reparar Windows</button>
+      <button class="nav" data-view="unlock"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/><path d="M12 15v2"/></svg></span> Desbloquear archivos</button>
+      <button class="nav" data-view="update"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 4-4 4 4M12 16V8"/></svg></span> Actualizar programas</button>
+      <button class="nav" data-view="uninstall"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="m15 15 5 5M20 15l-5 5"/></svg></span> Desinstalar programas</button>
+      <button class="nav" data-view="copy"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg></span> Copiar y respaldar</button>
+      <button class="nav" data-view="sysbackup"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M5 13 7.5 4h9L19 13"/><path d="M6 17h.01M10 17h.01"/></svg></span> Copia del sistema</button>
+      <button class="nav" data-view="snapshots"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/></svg></span> Puntos y copias</button>
+      <button class="nav" data-view="backups"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span> Respaldos</button>
+      <button class="nav" data-view="settings"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span> Ajustes</button>
+      <div class="spacer"></div>
+      <div id="adminNote" class="admin-note hidden">Sin permisos de administrador: algunas zonas del sistema se omitirán.</div>
+      <div class="credit">Creado por <b>Fernando Montouliu</b></div>
+    </nav>
+
+    <main>
+      <!-- RESUMEN -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <h1 id="heroTitle">Tu equipo, más liviano.</h1>
+          <p id="heroSub">Analiza privacidad, registro y archivos basura. Nada se borra sin que lo veas antes.</p>
+          <button class="primary big" id="scanAll">Analizar todo</button>
+        </div>
+        <div class="cards">
+          <div class="card glass" data-go="privacy">
+            <div class="card-top"><span>Rastros de privacidad</span><b data-sum="privacy">—</b></div>
+            <small data-sumsub="privacy">Navegadores, documentos recientes, historial de Windows</small>
+            <div class="card-bar hidden" data-cardbar="privacy"><div class="track"><i></i></div><span></span></div>
+          </div>
+          <div class="card glass" data-go="registry">
+            <div class="card-top"><span>Entradas de registro</span><b data-sum="registry">—</b></div>
+            <small data-sumsub="registry">Restos de programas que ya desinstalaste, en registro y disco</small>
+            <div class="card-bar hidden" data-cardbar="registry"><div class="track"><i></i></div><span></span></div>
+          </div>
+          <div class="card glass" data-go="junk">
+            <div class="card-top"><span>Archivos basura</span><b data-sum="junk">—</b></div>
+            <small data-sumsub="junk">%TEMP%, Windows Update, cachés, papelera</small>
+            <div class="card-bar hidden" data-cardbar="junk"><div class="track"><i></i></div><span></span></div>
+          </div>
+        </div>
+        <div class="home-actions hidden" id="homeActions">
+          <button class="danger" id="cleanAll">Limpiar todo lo marcado</button>
+          <span class="muted">Puedes revisar y desmarcar cada elemento en su sección.</span>
+        </div>
+      </section>
+
+      <!-- PUESTA A PUNTO -->
+      <section class="view" id="view-tuneup">
+        <header class="view-head">
+          <div><h2>Puesta a punto</h2><p class="muted">Revisa todo el equipo de una vez, le pone una nota y te dice qué conviene hacer. "Arreglar lo recomendado" hace solo lo que es seguro, con punto de restauración y respaldos.</p></div>
+          <div class="head-actions"><button class="ghost" id="tuScan">Revisar todo</button></div>
+        </header>
+        <div class="list" id="tuList"><div class="empty">Pulsa <b>Revisar todo</b>: analiza basura, privacidad, registro, programas de inicio, discos, errores del último mes y memoria. Tarda uno o dos minutos y no cambia nada.</div></div>
+        <footer class="bar glass"><span id="tuTotal">—</span><button class="primary" id="tuFix" disabled>Arreglar lo recomendado</button></footer>
+      </section>
+
+      <!-- DIAGNÓSTICO Y OPTIMIZACIÓN -->
+      <section class="view" id="view-optimize">
+        <header class="view-head">
+          <div><h2>Diagnóstico y optimización</h2><p class="muted">Revisa el hardware, los fallos del último mes y lo que sobra. Solo cambia lo que tú marques.</p></div>
+          <div class="head-actions"><button class="ghost" id="optScan">Analizar</button></div>
+        </header>
+        <div class="disk-panel glass" id="diskPanel">
+          <div class="disk-panel-head"><b>Discos</b><span class="muted" id="diskSummary">Leyendo discos…</span><button class="ghost sm" id="diskRefresh" title="Actualizar">↻ Actualizar</button></div>
+          <div class="disk-grid" id="diskGrid"></div>
+        </div>
+        <div class="list" id="optList"><div class="empty">Pulsa <b>Analizar</b> para revisar tu equipo. Tarda unos segundos y no cambia nada.</div></div>
+        <footer class="bar glass"><span id="optTotal">—</span><button class="primary" id="optApply" disabled>Aplicar seleccionadas</button></footer>
+      </section>
+
+      <!-- MONITOR EN VIVO -->
+      <section class="view" id="view-monitor">
+        <header class="view-head">
+          <div><h2>Monitor en vivo</h2><p class="muted">Temperaturas, velocidad y ventiladores, cada segundo. Solo mira: nunca cambia los ventiladores.</p></div>
+        </header>
+        <div class="list" id="monBody"><div class="empty">Conectando con los sensores…</div></div>
+      </section>
+
+      <!-- VENTILADORES -->
+      <section class="view" id="view-fans">
+        <header class="view-head">
+          <div><h2>Ventiladores</h2><p class="muted">Cada ventilador sigue una curva de temperatura, como en FanControl. Solo se mueven los que asignes a una curva; el resto lo sigue manejando la placa madre. Al cerrar Dico vuelven todos a la placa madre.</p></div>
+        </header>
+        <div class="list" id="fanBody"><div class="empty">Conectando con los sensores…</div></div>
+      </section>
+
+      <!-- PRIVACIDAD / BASURA (misma plantilla) -->
+      <section class="view" id="view-privacy" data-group="privacy">
+        <header class="view-head">
+          <div><h2>Barrer privacidad</h2><p class="muted">Historial, cookies y caché de navegadores, y rastros de Windows. Nunca toca contraseñas ni marcadores.</p></div>
+          <div class="head-actions"><button class="ghost" data-scan>Analizar</button></div>
+        </header>
+        <div class="running hidden" data-running></div>
+        <div class="list" data-list><div class="empty">Pulsa <b>Analizar</b> para ver qué rastros hay.</div></div>
+        <footer class="bar glass"><span data-total>—</span><div class="head-actions"><button class="ghost sm" data-selall disabled>Marcar todo</button><button class="ghost sm" data-selnone disabled>Desmarcar todo</button><button class="danger" data-clean disabled>Limpiar seleccionado</button></div></footer>
+      </section>
+
+      <section class="view" id="view-junk" data-group="junk">
+        <header class="view-head">
+          <div><h2>Archivos basura</h2><p class="muted">Carpetas conocidas y búsqueda por patrón en el disco. Ves cada archivo antes de borrar.</p></div>
+          <div class="head-actions">
+            <label class="keep">Ignorar archivos de las últimas
+              <select id="minAge"><option value="0">0</option><option value="24" selected>24</option><option value="48">48</option><option value="168">168</option></select> horas
+            </label>
+            <button class="ghost" data-scan>Analizar</button>
+          </div>
+        </header>
+        <div class="running hidden" data-running></div>
+        <div class="list" data-list><div class="empty">Pulsa <b>Analizar</b> para buscar archivos basura.</div></div>
+        <footer class="bar glass"><span data-total>—</span><div class="head-actions"><button class="ghost sm" data-selall disabled>Marcar todo</button><button class="ghost sm" data-selnone disabled>Desmarcar todo</button><button class="danger" data-clean disabled>Limpiar seleccionado</button></div></footer>
+      </section>
+
+      <!-- REGISTRO -->
+      <section class="view" id="view-registry">
+        <header class="view-head">
+          <div><h2>Registro y restos</h2><p class="muted">Restos de programas desinstalados. Todo se respalda antes de borrar y se puede deshacer.</p></div>
+          <div class="head-actions"><button class="ghost" id="regScan">Analizar</button></div>
+        </header>
+        <div class="list" id="regList"><div class="empty">Pulsa <b>Analizar</b> para buscar restos en el registro.</div></div>
+        <footer class="bar glass"><span id="regTotal">—</span><div class="head-actions"><label class="keep check"><input type="checkbox" id="restorePoint" checked> Crear punto de restauración</label><button class="ghost sm" id="regAll" disabled title="Incluye los marcados como &quot;revisar&quot;. Todo se respalda antes de borrar.">Marcar todo</button><button class="ghost sm" id="regNone" disabled>Desmarcar todo</button><button class="danger" id="regClean" disabled>Limpiar seleccionado</button></div></footer>
+      </section>
+
+      <!-- INICIO DE WINDOWS -->
+      <section class="view" id="view-startup">
+        <header class="view-head">
+          <div><h2>Inicio de Windows</h2><p class="muted">Lo que arranca solo al encender el PC. Desactivar no desinstala nada y se puede volver a activar.</p></div>
+          <div class="head-actions"><button class="ghost" id="stScan">Analizar</button></div>
+        </header>
+        <div class="list st-list" id="stList"><div class="empty">Pulsa <b>Analizar</b> para ver qué arranca con Windows.</div></div>
+        <footer class="bar glass"><span id="stTotal">—</span><label class="keep check"><input type="checkbox" id="stShowOff" checked> Mostrar los desactivados</label></footer>
+      </section>
+
+      <!-- DISPOSITIVOS -->
+      <section class="view" id="view-devices">
+        <header class="view-head">
+          <div><h2>Datos de dispositivos no válidos</h2><p class="muted">Hardware que Windows recuerda pero ya no está conectado. Los controladores no se tocan.</p></div>
+          <div class="head-actions"><button class="ghost" id="devScan">Analizar</button></div>
+        </header>
+        <div class="list dv-list" id="devList"><div class="empty">Pulsa <b>Analizar</b> para buscar dispositivos desconectados hace tiempo.</div></div>
+        <footer class="bar glass"><span id="devTotal">—</span><button class="danger" id="devClean" disabled>Limpiar</button></footer>
+      </section>
+
+      <!-- DRIVERS -->
+      <section class="view" id="view-drivers">
+        <header class="view-head">
+          <div><h2>Actualizar drivers</h2><p class="muted">Drivers oficiales de Windows Update, de uno en uno y con vuelta atrás automática si algo falla.</p></div>
+          <div class="head-actions"><button class="ghost" id="drvScan">Buscar</button></div>
+        </header>
+        <div class="list" id="drvList"><div class="empty">Pulsa <b>Buscar</b> para consultar Windows Update. Puede tardar un minuto.</div></div>
+        <footer class="bar glass"><span id="drvTotal">—</span><button class="primary" id="drvInstall" disabled>Instalar seleccionados</button></footer>
+      </section>
+
+      <!-- REPARAR WINDOWS -->
+      <section class="view" id="view-repair">
+        <header class="view-head">
+          <div><h2>Reparar Windows</h2><p class="muted">Las herramientas de reparación de Windows, una tras otra y sin abrir consolas. Lo que se cambia queda respaldado.</p></div>
+          <div class="head-actions"><button class="ghost hidden" id="rpStop">Detener</button><button class="ghost hidden" id="rpReboot">Reiniciar ahora</button><button class="primary" id="rpRun">Reparar</button></div>
+        </header>
+        <div class="rp-tasks" id="rpTasks">
+          <label class="rp-task glass"><input type="checkbox" value="dism" checked><span><b>Imagen de Windows (DISM)</b><small>Repara la copia interna de Windows desde Windows Update. Necesita Internet. 10 a 30 min.</small></span><i data-st="dism"></i></label>
+          <label class="rp-task glass"><input type="checkbox" value="sfc" checked><span><b>Archivos del sistema (SFC)</b><small>Revisa los archivos protegidos y repone los dañados. 5 a 20 min.</small></span><i data-st="sfc"></i></label>
+          <label class="rp-task glass"><input type="checkbox" value="chkdsk" checked><span><b>Revisar el disco C:</b><small>chkdsk /scan: busca y corrige errores sin reiniciar. Solo avisa si hace falta más.</small></span><i data-st="chkdsk"></i></label>
+          <label class="rp-task glass"><input type="checkbox" value="wu"><span><b>Reiniciar Windows Update</b><small>Si las actualizaciones fallan o se traban. Renombra sus carpetas (no las borra). Pide reiniciar.</small></span><i data-st="wu"></i></label>
+          <label class="rp-task glass"><input type="checkbox" value="net"><span><b>Reiniciar la red</b><small>Si no hay Internet o el DNS falla. Guarda la configuración antes; se pierden IP fijas. Pide reiniciar.</small></span><i data-st="net"></i></label>
+          <label class="rp-task glass"><input type="checkbox" value="icons"><span><b>Caché de iconos y miniaturas</b><small>Si se ven iconos en blanco o equivocados. Cierra y reabre el Explorador.</small></span><i data-st="icons"></i></label>
+        </div>
+        <pre class="console glass" id="rpOut">Marca lo que quieras reparar y pulsa <b>Reparar</b>. Lo recomendado ya viene marcado.</pre>
+        <footer class="bar glass"><span id="rpTotal">—</span><div class="head-actions"><label class="keep check"><input type="checkbox" id="rpRestore" checked> Crear punto de restauración</label><button class="ghost sm" id="rpLog" disabled>Ver registro</button></div></footer>
+      </section>
+
+      <!-- DESBLOQUEAR ARCHIVOS -->
+      <section class="view" id="view-unlock">
+        <header class="view-head">
+          <div><h2>Desbloquear archivos</h2><p class="muted">Cuando Windows dice que un archivo «está en uso» y no te deja borrarlo, moverlo o cambiarle el nombre: muestra qué programa lo tiene abierto y lo cierra.</p></div>
+          <div class="head-actions"><button class="ghost" id="ulPickFile">Elegir archivo</button><button class="ghost" id="ulPickDir">Elegir carpeta</button></div>
+        </header>
+        <div class="ul-drop glass" id="ulDrop"><b>Arrastra aquí el archivo o la carpeta trabada</b><small>o usa los botones de arriba</small></div>
+        <div class="ul-target hidden" id="ulTarget"></div>
+        <div class="list" id="ulList"><div class="empty">Elige un archivo o una carpeta para ver qué programa lo tiene abierto.</div></div>
+        <footer class="bar glass"><span id="ulTotal">—</span><div class="head-actions"><button class="ghost sm" id="ulRescan" disabled>Revisar de nuevo</button><button class="primary" id="ulClose" disabled>Cerrar y liberar</button><button class="danger" id="ulTrash" disabled>Mandar a la Papelera</button></div></footer>
+      </section>
+
+      <!-- ACTUALIZAR PROGRAMAS -->
+      <section class="view" id="view-update">
+        <header class="view-head">
+          <div><h2>Actualizar programas</h2><p class="muted">Actualiza todos tus programas con winget. Algunos instaladores pueden abrir su propia ventana.</p></div>
+          <div class="head-actions"><button class="ghost hidden" id="wingetStop">Detener</button><button class="primary" id="wingetRun">Actualizar todo</button></div>
+        </header>
+        <pre class="console glass" id="wingetOut">Pulsa <b>Actualizar todo</b> para empezar.</pre>
+      </section>
+
+      <!-- COPIA DEL SISTEMA -->
+      <section class="view" id="view-sysbackup">
+        <header class="view-head">
+          <div><h2>Copia del sistema</h2><p class="muted">Una imagen completa de Windows para dejar el PC igual que hoy, aunque formatees.</p></div>
+          <div class="head-actions"><button class="ghost" id="sbRecovery" title="Un USB de arranque para poder restaurar aunque Windows no arranque o el disco esté vacío">Crear USB de recuperación</button></div>
+        </header>
+        <div class="list" id="sbBody">
+          <div class="row pad">
+            <div class="name">¿Dónde la guardo?</div>
+            <div class="desc">Mejor en otro disco físico o uno externo: si se estropea el disco del sistema, la copia sigue a salvo.</div>
+            <div id="sbTargets" class="sb-targets"><span class="muted">Buscando discos…</span></div>
+          </div>
+          <div class="row pad">
+            <div class="name">¿Cuándo?</div>
+            <div class="sb-when">
+              <label class="keep">Repetir <select id="sbFreq"><option value="once" selected>Solo ahora</option><option value="daily">Todos los días</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option></select></label>
+              <label class="keep" id="sbDayW">el <select id="sbWeekday"><option value="MON">lunes</option><option value="TUE">martes</option><option value="WED">miércoles</option><option value="THU">jueves</option><option value="FRI">viernes</option><option value="SAT">sábado</option><option value="SUN" selected>domingo</option></select></label>
+              <label class="keep hidden" id="sbDayM">el día <select id="sbMonthday"></select> de cada mes</label>
+              <label class="keep" id="sbTimeL">a las <input type="time" id="sbTime" value="03:00"></label>
+            </div>
+            <div class="desc" id="sbWhenHint">Si el PC está apagado a esa hora, la copia se hace en cuanto lo enciendas. No hace falta tener abierta esta app.</div>
+          </div>
+          <div class="row pad sb-status hidden" id="sbStatus"></div>
+          <div class="row pad sb-progress hidden" id="sbProg">
+            <div class="sb-prog-top"><span id="sbProgLabel">Preparando la copia…</span><b id="sbProgPct"></b></div>
+            <div class="sb-bar"><div id="sbBarFill"></div></div>
+            <div class="desc" id="sbProgSub"></div>
+          </div>
+          <details class="sb-log hidden" id="sbLog"><summary>Ver mensajes de Windows</summary><pre class="console" id="sbOut"></pre></details>
+          <details class="row pad sb-howto">
+            <summary class="name">Cómo restaurar (aunque hayas formateado)</summary>
+            <ol class="sb-steps">
+              <li>Conecta el disco donde está la copia.</li>
+              <li>Arranca desde el <b>USB de recuperación</b> (o un USB de instalación de Windows → <i>Reparar el equipo</i>). Si Windows todavía arranca: Configuración → Sistema → Recuperación → <i>Inicio avanzado</i>.</li>
+              <li>Ve a <i>Solucionar problemas</i> → <i>Opciones avanzadas</i> → <i>Ver más opciones de recuperación</i> → <b>Recuperación de imagen del sistema</b>.</li>
+              <li>Elige la copia más reciente y confirma. El disco del sistema se reemplaza entero por la copia.</li>
+            </ol>
+          </details>
+        </div>
+        <footer class="bar glass"><span id="sbInfo">—</span><div class="head-actions"><button class="ghost hidden" id="sbStop">Detener</button><button class="ghost hidden" id="sbUnschedule">Quitar programación</button><button class="primary" id="sbGo" disabled>Programar copia</button></div></footer>
+      </section>
+
+      <!-- DESINSTALAR PROGRAMAS (de DeepClean) -->
+      <section class="view" id="view-uninstall">
+        <header class="view-head">
+          <div><h2>Desinstalar programas</h2><p class="muted">Desinstala y después borra los restos: registro, carpetas, accesos directos, inicio, servicios y tareas. Las claves se respaldan y lo demás va a la Papelera.</p></div>
+          <div class="head-actions">
+            <div class="seg" role="tablist"><button class="on" data-untab="programs" role="tab">Programas</button><button data-untab="apps" role="tab">Apps de Windows</button></div>
+          </div>
+        </header>
+        <div class="toolbar">
+          <input type="search" id="unSearch" placeholder="Buscar por nombre o fabricante…" spellcheck="false">
+          <label class="keep check"><input type="checkbox" id="unShowSys"> Mostrar componentes del sistema</label>
+          <label class="keep check hidden" id="unAllUsersL"><input type="checkbox" id="unAllUsers"> Para todos los usuarios</label>
+          <button class="ghost sm" id="unRefresh">Actualizar lista</button>
+        </div>
+        <div class="list" id="unList"><div class="empty">Cargando programas…</div></div>
+        <footer class="bar glass"><span id="unTotal">—</span>
+          <div class="head-actions">
+            <label class="keep check" id="unRestoreL"><input type="checkbox" id="unRestore" checked> Crear punto de restauración</label>
+            <button class="ghost hidden" id="unBack">Volver a la lista</button>
+            <button class="ghost" id="unScan" disabled>Solo buscar restos</button>
+            <button class="primary" id="unGo" disabled>Desinstalar</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- DUPLICADOS (de DeepClean) -->
+      <section class="view" id="view-dupes">
+        <header class="view-head">
+          <div><h2>Archivos duplicados</h2><p class="muted">Encuentra copias exactas por contenido (tamaño y huella SHA-256), no por nombre. Tú eliges cuál se queda.</p></div>
+          <div class="head-actions"><button class="ghost hidden" id="dupCancel">Cancelar</button><button class="primary" id="dupScan">Buscar duplicados</button></div>
+        </header>
+        <div class="toolbar">
+          <span class="tb-label">Dónde</span><span class="chips" data-drives="dup"></span><button class="ghost sm" data-pick="dup">Elegir carpeta…</button><code class="path" id="dupPath"></code>
+        </div>
+        <div class="toolbar">
+          <label class="keep">Tamaño mínimo <input type="number" id="dupMin" min="0" value="50"> KB</label>
+          <label class="keep check"><input type="checkbox" id="dupSys" checked> Excluir carpetas del sistema</label>
+          <label class="keep check" title="No busca dentro de carpetas de programas ni de proyectos de programación (node_modules, .git, build, carpetas con package.json o .dll). Ahí los archivos repetidos son necesarios."><input type="checkbox" id="dupProg" checked> Saltear programas y proyectos</label>
+          <span class="tb-sep"></span>
+          <label class="keep">Conservar <select id="dupKeep"><option value="new">la más reciente</option><option value="old">la más antigua</option></select></label>
+          <button class="ghost sm" id="dupAuto" disabled title="En cada grupo deja sin marcar la que se conserva y marca las demás">Marcar copias</button>
+          <button class="ghost sm" id="dupNone" disabled>Desmarcar</button>
+        </div>
+        <div class="list" id="dupList"><div class="empty">Elige una unidad o carpeta y pulsa <b>Buscar duplicados</b>.</div></div>
+        <footer class="bar glass"><span id="dupTotal">—</span>
+          <div class="head-actions">
+            <label class="keep check"><input type="checkbox" id="dupTrash" checked> A la Papelera</label>
+            <button class="danger" id="dupDelete" disabled>Borrar marcados</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- BUSCAR IMÁGENES (de DeepClean) -->
+      <!-- BUSCADOR EN DISCOS -->
+      <section class="view" id="view-finder">
+        <header class="view-head">
+          <div><h2>Buscador en discos</h2><p class="muted">Elegí los discos, indexalos una vez y encontrá cualquier archivo o carpeta al instante mientras escribís. Solo busca: no cambia nada. Atajo: <b>Ctrl+F</b>.</p></div>
+          <div class="head-actions"><label class="fd-auto" title="Si el índice de un disco tiene más de 1 día, se actualiza solo en segundo plano al abrir el Buscador"><input type="checkbox" id="fdAuto" checked> Actualizar solo</label><button class="ghost hidden" id="fdCancel">Cancelar</button><button class="primary" id="fdIndex">Indexar</button></div>
+        </header>
+        <div class="toolbar"><span class="tb-label">Discos</span><div class="fd-drives" id="fdDrives"></div><button class="ghost sm" id="fdReload" title="Volver a leer los discos (si conectaste un USB)">↻</button></div>
+        <div class="fd-status muted"><span id="fdHint"></span> <span id="fdStatus"></span></div>
+        <div class="muted fd-count" id="fdCount"></div>
+        <div class="fd-search">
+          <input type="search" id="fdQuery" placeholder="Buscar… (ej: raul mp4, .pdf, factura .pdf, *.exe)" autocomplete="off" spellcheck="false">
+          <select id="fdType" title="Filtrar por tipo o extensión">
+            <option value="all">Todo</option>
+            <optgroup label="Tipos">
+              <option value="dir">📁 Carpetas</option><option value="img">🖼️ Imágenes (con miniatura)</option>
+              <option value="video">🎬 Videos</option><option value="audio">🎵 Música</option>
+              <option value="doc">📄 Documentos</option><option value="app">⚙️ Programas</option>
+              <option value="zip">🗜️ Comprimidos</option>
+            </optgroup>
+            <optgroup label="Extensión">
+              <option value="ext:pdf">.pdf</option><option value="ext:exe">.exe</option><option value="ext:msi">.msi</option>
+              <option value="ext:apk">.apk</option><option value="ext:doc,docx">.doc / .docx (Word)</option>
+              <option value="ext:xls,xlsx">.xls / .xlsx (Excel)</option><option value="ext:ppt,pptx">.ppt / .pptx</option>
+              <option value="ext:txt">.txt</option><option value="ext:jpg,jpeg">.jpg</option><option value="ext:png">.png</option>
+              <option value="ext:mp4">.mp4</option><option value="ext:mp3">.mp3</option>
+              <option value="ext:zip">.zip</option><option value="ext:rar">.rar</option><option value="ext:iso">.iso</option>
+            </optgroup>
+          </select>
+          <input type="text" id="fdExt" class="fd-ext" placeholder="otra ext. (ej: psd)" title="Escribí una extensión para filtrar por ella" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="list" id="fdList"><div class="empty">Marcá un disco y tocá <b>Indexar</b>.</div></div>
+      </section>
+
+      <section class="view" id="view-images">
+        <header class="view-head">
+          <div><h2>Buscar imágenes</h2><p class="muted">Encuentra las imágenes de un disco o carpeta y míralas en miniatura. Doble clic para abrir una.</p></div>
+          <div class="head-actions"><button class="ghost hidden" id="imgCancel">Cancelar</button><button class="primary" id="imgScan">Buscar imágenes</button></div>
+        </header>
+        <div class="toolbar">
+          <span class="tb-label">Dónde</span><span class="chips" data-drives="img"></span><button class="ghost sm" data-pick="img">Elegir carpeta…</button><code class="path" id="imgPath"></code>
+        </div>
+        <div class="toolbar">
+          <span class="tb-label">Tipos</span><span class="chips" id="imgExts"></span>
+          <label class="keep check"><input type="checkbox" id="imgSys" checked> Excluir carpetas del sistema</label>
+          <label class="keep check" title="Oculta iconos (imágenes de hasta 256×256 píxeles) y las carpetas de programas o de proyectos de programación."><input type="checkbox" id="imgProg" checked> Ocultar imágenes de programas</label>
+        </div>
+        <div class="list" id="imgList"><div class="empty">Elige dónde buscar y pulsa <b>Buscar imágenes</b>.</div></div>
+        <footer class="bar glass"><span id="imgTotal">—</span>
+          <div class="head-actions">
+            <button class="ghost sm" id="imgAll" disabled>Marcar todas</button>
+            <button class="ghost sm" id="imgNone" disabled>Desmarcar</button>
+            <button class="danger" id="imgDelete" disabled>Enviar a la Papelera</button>
+          </div>
+        </footer>
+      </section>
+
+      <!-- COPIAR Y RESPALDAR (de DeepClean) -->
+      <section class="view" id="view-copy">
+        <header class="view-head">
+          <div><h2>Copiar y respaldar</h2><p class="muted">Copia un disco o carpeta a otro. Solo copia lo nuevo o modificado, así cada respaldo siguiente es mucho más rápido.</p></div>
+        </header>
+        <div class="list" id="cpBody">
+          <div class="row pad">
+            <div class="name">Origen <span class="muted">— lo que quieres copiar</span></div>
+            <div class="toolbar flat"><span class="chips" data-drives="cpSrc"></span><button class="ghost sm" data-pick="cpSrc">Elegir carpeta…</button><code class="path" id="cpSrcPath"></code></div>
+          </div>
+          <div class="row pad">
+            <div class="name">Destino <span class="muted">— dónde se guarda la copia</span></div>
+            <div class="toolbar flat"><span class="chips" data-drives="cpDst"></span><button class="ghost sm" data-pick="cpDst">Elegir carpeta…</button><code class="path" id="cpDstPath"></code></div>
+            <div class="desc" id="cpTarget"></div>
+          </div>
+          <div class="row pad">
+            <label class="keep check opt"><input type="radio" name="cpMode" value="copy" checked> <span><b>Copiar</b> — agrega lo nuevo y actualiza lo modificado. Nunca borra nada en el destino.</span></label>
+            <label class="keep check opt"><input type="radio" name="cpMode" value="mirror"> <span><b>Espejo exacto</b> — además borra en el destino lo que ya no está en el origen.</span></label>
+            <div class="grid-opts">
+              <label class="keep check"><input type="checkbox" id="cpParallel" checked> Copia paralela (más rápido en SSD)</label>
+              <label class="keep check"><input type="checkbox" id="cpSys" checked> Excluir carpetas del sistema</label>
+              <label class="keep check"><input type="checkbox" id="cpAppData"> Excluir AppData (configuración y cachés de programas)</label>
+              <label class="keep check" title="Saltea node_modules, .gradle, .nuget, .npm, .cache y __pycache__. Se regeneran solas."><input type="checkbox" id="cpDev" checked> Excluir cachés de programación</label>
+            </div>
+          </div>
+          <div class="row pad sb-progress hidden" id="cpProg">
+            <div class="sb-prog-top"><span id="cpProgLabel">Copiando…</span><b id="cpProgPct"></b></div>
+            <div class="sb-bar"><div id="cpBarFill"></div></div>
+            <div class="desc" id="cpProgSub"></div>
+          </div>
+          <div id="cpResult"></div>
+        </div>
+        <footer class="bar glass"><span id="cpInfo">Elige el origen y el destino.</span>
+          <div class="head-actions"><button class="ghost hidden" id="cpStop">Detener</button><button class="ghost" id="cpAnalyze" disabled>Analizar (no copia nada)</button><button class="primary" id="cpGo" disabled>Copiar ahora</button></div>
+        </footer>
+      </section>
+
+      <!-- PUNTOS DE RESTAURACIÓN Y COPIAS DE WINDOWS (de DeepClean) -->
+      <section class="view" id="view-snapshots">
+        <header class="view-head">
+          <div><h2>Puntos y copias</h2><p class="muted" id="snHint">Puntos de restauración y "Versiones anteriores" de Windows. Ocupan espacio oculto en cada disco.</p></div>
+          <div class="head-actions">
+            <div class="seg" role="tablist"><button class="on" data-sntab="shadows" role="tab">Puntos de restauración</button><button data-sntab="wbk" role="tab">Copias de Windows</button></div>
+          </div>
+        </header>
+        <div class="toolbar" id="snTools">
+          <label class="keep">Dejar solo las <input type="number" id="snKeep" min="0" value="2"> más recientes</label><button class="ghost sm" id="snKeepGo">Aplicar</button>
+          <span class="tb-sep"></span>
+          <label class="keep">Limitar espacio a <input type="number" id="snMax" min="1" value="30"> GB</label><button class="ghost sm" id="snMaxGo">Aplicar</button>
+          <button class="ghost sm push" id="snRefresh">Actualizar</button>
+        </div>
+        <div class="toolbar hidden" id="wbkTools">
+          <label class="keep">Dejar solo las <input type="number" id="wbkKeep" min="1" value="2"> más recientes de cada equipo</label><button class="ghost sm" id="wbkKeepGo">Aplicar</button>
+          <span class="tb-sep"></span>
+          <button class="ghost sm" id="wbkNow">Hacer una copia ahora</button><button class="ghost sm" id="wbkWin">Ver en Windows</button>
+          <button class="ghost sm push" id="wbkRefresh">Actualizar</button>
+        </div>
+        <div class="list" id="snList"><div class="empty">Cargando…</div></div>
+        <footer class="bar glass"><span id="snTotal">—</span><button class="danger" id="snDelete" disabled>Borrar marcadas</button></footer>
+      </section>
+
+      <!-- RESPALDOS -->
+      <section class="view" id="view-backups">
+        <header class="view-head">
+          <div><h2>Respaldos</h2><p class="muted">Cada limpieza de registro guarda las claves borradas. Restaura con un clic si algo deja de funcionar.</p></div>
+          <div class="head-actions"><button class="ghost" id="openLogs">Ver registros de limpieza</button></div>
+        </header>
+        <div class="list" id="backupList"></div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="view" id="view-settings">
+        <header class="view-head">
+          <div><h2>Ajustes</h2><p class="muted">Reglas de la búsqueda en disco y zonas protegidas. Vienen con valores recomendados; cámbialos a tu gusto.</p></div>
+          <div class="head-actions"><button class="ghost" id="resetSettings">Valores por defecto</button><button class="primary" id="saveSettings">Guardar</button></div>
+        </header>
+        <div class="list settings">
+          <div class="row pad">
+            <div class="name">Unidades donde buscar</div>
+            <div class="desc">Para la búsqueda por patrón y para borrar el espacio libre.</div>
+            <div id="drives" class="chips"></div>
+          </div>
+          <div class="row pad grid2">
+            <label class="keep check"><input type="checkbox" id="setDiskScan"> Buscar por patrón en todo el disco</label>
+            <label class="keep">Ignorar archivos modificados en las últimas <input type="number" id="setMinAge" min="0" max="8760"> horas</label>
+          </div>
+          <div class="row pad">
+            <div class="name">Patrones de basura</div><div class="desc">Uno por línea. Admite * y ?.</div>
+            <textarea id="setPatterns" rows="5" spellcheck="false"></textarea>
+          </div>
+          <div class="row pad">
+            <div class="name">Exclusiones</div><div class="desc">Carpetas (terminan en /) o archivos que nunca se borran. Admite ?:, %variables%, * y ?.</div>
+            <textarea id="setExclude" rows="8" spellcheck="false"></textarea>
+          </div>
+          <div class="row pad hidden">
+            <div class="name">Claves de registro intocables</div><div class="desc">Ni se analizan ni se borran, ni nada debajo de ellas. * vale por cualquier ruta.</div>
+            <textarea id="setNeverTouch" rows="8" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-card glass">
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions"><button class="ghost" id="modalCancel">Cancelar</button><button class="primary" id="modalOk">Confirmar</button></div>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="scene.js"></script>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="tools.js"></script>
+  <script type="module" src="finder.js"></script>
+  <script type="module" src="fans.js"></script>
+</body>
+</html>
