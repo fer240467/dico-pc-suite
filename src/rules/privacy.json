@@ -1,0 +1,341 @@
+{
+  "_info": "Reglas de privacidad. Los navegadores se expanden con las plantillas de 'browserItems'. {P} = cada perfil, {C} = cada carpeta de caché del perfil. Nunca se tocan contraseñas, marcadores ni autocompletado de tarjetas.",
+  "chromium": [
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "process": "chrome.exe",
+      "profiles": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*"
+      ],
+      "caches": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*"
+      ]
+    },
+    {
+      "id": "edge",
+      "name": "Microsoft Edge",
+      "process": "msedge.exe",
+      "profiles": [
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*"
+      ],
+      "caches": [
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*"
+      ]
+    },
+    {
+      "id": "brave",
+      "name": "Brave",
+      "process": "brave.exe",
+      "profiles": [
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*"
+      ],
+      "caches": [
+        "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*"
+      ]
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "process": "vivaldi.exe",
+      "profiles": [
+        "%LOCALAPPDATA%\\Vivaldi\\User Data\\*"
+      ],
+      "caches": [
+        "%LOCALAPPDATA%\\Vivaldi\\User Data\\*"
+      ]
+    },
+    {
+      "id": "opera",
+      "name": "Opera",
+      "process": "opera.exe",
+      "profiles": [
+        "%APPDATA%\\Opera Software\\Opera Stable",
+        "%APPDATA%\\Opera Software\\Opera GX Stable"
+      ],
+      "caches": [
+        "%LOCALAPPDATA%\\Opera Software\\Opera Stable",
+        "%LOCALAPPDATA%\\Opera Software\\Opera GX Stable"
+      ]
+    }
+  ],
+  "chromiumItems": [
+    {
+      "id": "cache",
+      "name": "Caché",
+      "default": true,
+      "targets": [
+        {
+          "path": "{C}\\Cache"
+        },
+        {
+          "path": "{C}\\Code Cache"
+        },
+        {
+          "path": "{C}\\GPUCache"
+        },
+        {
+          "path": "{P}\\Service Worker\\CacheStorage"
+        },
+        {
+          "path": "{P}\\Service Worker\\ScriptCache"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "Historial y descargas",
+      "default": true,
+      "targets": [
+        {
+          "path": "{P}",
+          "pattern": "History;History-journal;Visited Links;Top Sites;Top Sites-journal;Shortcuts;Shortcuts-journal",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "name": "Cookies (cierra tus sesiones web)",
+      "default": false,
+      "targets": [
+        {
+          "path": "{P}\\Network",
+          "pattern": "Cookies;Cookies-journal",
+          "recursive": false
+        },
+        {
+          "path": "{P}",
+          "pattern": "Cookies;Cookies-journal",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Pestañas de la última sesión",
+      "default": false,
+      "targets": [
+        {
+          "path": "{P}\\Sessions"
+        }
+      ]
+    }
+  ],
+  "firefox": {
+    "id": "firefox",
+    "name": "Mozilla Firefox",
+    "process": "firefox.exe",
+    "profiles": [
+      "%APPDATA%\\Mozilla\\Firefox\\Profiles\\*"
+    ],
+    "caches": [
+      "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*"
+    ]
+  },
+  "firefoxItems": [
+    {
+      "id": "cache",
+      "name": "Caché",
+      "default": true,
+      "targets": [
+        {
+          "path": "{C}\\cache2"
+        },
+        {
+          "path": "{C}\\startupCache"
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "name": "Cookies (cierra tus sesiones web)",
+      "default": false,
+      "targets": [
+        {
+          "path": "{P}",
+          "pattern": "cookies.sqlite;cookies.sqlite-wal;cookies.sqlite-shm",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "name": "Historial de formularios",
+      "default": true,
+      "targets": [
+        {
+          "path": "{P}",
+          "pattern": "formhistory.sqlite",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "name": "Pestañas de la última sesión",
+      "default": false,
+      "targets": [
+        {
+          "path": "{P}",
+          "pattern": "sessionstore.jsonlz4",
+          "recursive": false
+        },
+        {
+          "path": "{P}\\sessionstore-backups"
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "id": "recent-docs",
+      "name": "Documentos recientes",
+      "desc": "Accesos directos a archivos abiertos hace poco.",
+      "default": true,
+      "targets": [
+        {
+          "path": "%APPDATA%\\Microsoft\\Windows\\Recent",
+          "pattern": "*.lnk",
+          "recursive": false
+        }
+      ],
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs"
+      ]
+    },
+    {
+      "id": "jumplists",
+      "name": "Listas de accesos (barra de tareas)",
+      "desc": "Archivos recientes que aparecen al hacer clic derecho en un programa.",
+      "default": true,
+      "targets": [
+        {
+          "path": "%APPDATA%\\Microsoft\\Windows\\Recent\\AutomaticDestinations"
+        },
+        {
+          "path": "%APPDATA%\\Microsoft\\Windows\\Recent\\CustomDestinations"
+        }
+      ]
+    },
+    {
+      "id": "run-mru",
+      "name": "Historial de Ejecutar (Win+R)",
+      "default": true,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU"
+      ]
+    },
+    {
+      "id": "explorer-mru",
+      "name": "Rutas escritas y búsquedas del Explorador",
+      "default": true,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\TypedPaths",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\WordWheelQuery",
+        "HKCU\\Software\\Microsoft\\Search Assistant\\ACMru"
+      ]
+    },
+    {
+      "id": "dialog-mru",
+      "name": "Historial y última carpeta de Abrir/Guardar",
+      "desc": "Últimos archivos y carpetas de los cuadros Abrir y Guardar.",
+      "default": true,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\OpenSavePidlMRU",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\LastVisitedPidlMRU",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\CIDSizeMRU",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\FirstFolder"
+      ]
+    },
+    {
+      "id": "apps-mru",
+      "name": "Recientes de Paint y WordPad",
+      "default": true,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Paint\\Recent File List",
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Wordpad\\Recent File List"
+      ]
+    },
+    {
+      "id": "regedit",
+      "name": "Última clave abierta en Regedit",
+      "default": true,
+      "regValues": [
+        {
+          "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit",
+          "value": "LastKey"
+        }
+      ]
+    },
+    {
+      "id": "office-mru",
+      "name": "Documentos recientes de Office",
+      "desc": "Word, Excel, PowerPoint y Access (2013 en adelante, incluida la cuenta de Microsoft 365).",
+      "default": true,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Access\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Access\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Access\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\16.0\\Access\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Word\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Word\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Word\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Word\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Excel\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Excel\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Excel\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Excel\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\PowerPoint\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\PowerPoint\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\PowerPoint\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\PowerPoint\\User MRU\\*\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Access\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Access\\Place MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Access\\User MRU\\*\\File MRU",
+        "HKCU\\Software\\Microsoft\\Office\\15.0\\Access\\User MRU\\*\\Place MRU"
+      ]
+    },
+    {
+      "id": "userassist",
+      "name": "Programas más usados del menú Inicio (UserAssist)",
+      "desc": "Borra el contador de uso; la lista de 'más usados' empieza de cero.",
+      "default": false,
+      "regClear": [
+        "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\UserAssist\\*\\Count"
+      ]
+    },
+    {
+      "id": "clipboard",
+      "name": "Portapapeles",
+      "default": true,
+      "special": "clipboard"
+    },
+    {
+      "id": "dns",
+      "name": "Caché DNS",
+      "desc": "Direcciones de sitios visitados que guarda Windows.",
+      "default": true,
+      "special": "dnsflush"
+    },
+    {
+      "id": "freespace",
+      "name": "Borrar espacio libre",
+      "desc": "Sobrescribe el espacio libre de las unidades de Ajustes para que lo borrado no se pueda recuperar. Tarda mucho (puede ser más de una hora) y no libera espacio.",
+      "default": false,
+      "special": "freespace"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "_info": "Reglas de archivos basura. Cada regla: rutas (con %VARIABLES% y * en carpetas), patrón de archivo (separado por ;), si es recursivo y antigüedad mínima en días. A todas se les aplica además 'ignorar archivos recientes' y la lista de exclusiones de Ajustes.",
+  "rules": [
+    {
+      "id": "temp-user",
+      "name": "Temporales del usuario (%TEMP%)",
+      "desc": "Archivos que los programas dejan en tu carpeta temporal.",
+      "default": true,
+      "targets": [
+        {
+          "path": "%TEMP%"
+        }
+      ]
+    },
+    {
+      "id": "temp-win",
+      "name": "Temporales de Windows",
+      "desc": "C:\\Windows\\Temp.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%WINDIR%\\Temp"
+        }
+      ]
+    },
+    {
+      "id": "recycle",
+      "name": "Papelera de reciclaje",
+      "desc": "Vacía la papelera de todas las unidades.",
+      "default": true,
+      "special": "recyclebin"
+    },
+    {
+      "id": "wu-cache",
+      "name": "Descargas de Windows Update",
+      "desc": "Instaladores de actualizaciones ya aplicadas. Windows los vuelve a bajar si hace falta.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%WINDIR%\\SoftwareDistribution\\Download"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "name": "Optimización de distribución",
+      "desc": "Caché de actualizaciones compartidas entre equipos.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
+        }
+      ]
+    },
+    {
+      "id": "dumps",
+      "name": "Volcados de memoria",
+      "desc": "Archivos .dmp que deja Windows o un programa al colgarse.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%LOCALAPPDATA%\\CrashDumps"
+        },
+        {
+          "path": "%WINDIR%\\Minidump"
+        },
+        {
+          "path": "%WINDIR%",
+          "pattern": "MEMORY.DMP",
+          "recursive": false
+        },
+        {
+          "path": "%WINDIR%\\LiveKernelReports",
+          "pattern": "*.dmp"
+        }
+      ]
+    },
+    {
+      "id": "wer",
+      "name": "Informes de errores de Windows",
+      "desc": "Reportes de fallos (WER) ya enviados o en cola.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive"
+        },
+        {
+          "path": "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue"
+        },
+        {
+          "path": "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\Temp"
+        },
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\WER"
+        }
+      ]
+    },
+    {
+      "id": "inetcache",
+      "name": "Caché de Internet de Windows",
+      "desc": "INetCache (Internet Explorer, controles web de apps).",
+      "default": true,
+      "targets": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache"
+        }
+      ]
+    },
+    {
+      "id": "thumbs",
+      "name": "Caché de miniaturas",
+      "desc": "thumbcache_*.db; el Explorador la reconstruye. Las que están en uso se omiten.",
+      "default": true,
+      "targets": [
+        {
+          "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer",
+          "pattern": "thumbcache_*.db",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "winlogs",
+      "name": "Registros (logs) de Windows",
+      "desc": "Archivos .log y .etl de más de 7 días en C:\\Windows\\Logs y Panther.",
+      "default": true,
+      "admin": true,
+      "minAgeDays": 7,
+      "targets": [
+        {
+          "path": "%WINDIR%\\Logs",
+          "pattern": "*.log;*.etl;*.cab"
+        },
+        {
+          "path": "%WINDIR%\\Panther",
+          "pattern": "*.log"
+        }
+      ]
+    },
+    {
+      "id": "chkdsk",
+      "name": "Fragmentos de Chkdsk",
+      "desc": "Archivos .chk recuperados por la comprobación de disco.",
+      "default": true,
+      "admin": true,
+      "targets": [
+        {
+          "path": "%SystemDrive%\\FOUND.*",
+          "pattern": "*.chk"
+        }
+      ]
+    },
+    {
+      "id": "app-caches",
+      "name": "Cachés de aplicaciones",
+      "desc": "Discord, Teams, Spotify, Steam (navegador interno). Se vuelven a crear.",
+      "default": true,
+      "process": [
+        "Discord.exe",
+        "ms-teams.exe",
+        "Teams.exe",
+        "Spotify.exe",
+        "steamwebhelper.exe"
+      ],
+      "targets": [
+        {
+          "path": "%APPDATA%\\discord\\Cache"
+        },
+        {
+          "path": "%APPDATA%\\discord\\Code Cache"
+        },
+        {
+          "path": "%APPDATA%\\discord\\GPUCache"
+        },
+        {
+          "path": "%APPDATA%\\Microsoft\\Teams\\Cache"
+        },
+        {
+          "path": "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\Default\\Cache"
+        },
+        {
+          "path": "%LOCALAPPDATA%\\Spotify\\Data"
+        },
+        {
+          "path": "%LOCALAPPDATA%\\Steam\\htmlcache\\Cache"
+        }
+      ]
+    },
+    {
+      "id": "driverbooster-backups",
+      "name": "Copias antiguas de Driver Booster",
+      "desc": "Copias .dbb de drivers anteriores de más de 60 días que guarda Driver Booster. Las recientes se conservan.",
+      "default": true,
+      "admin": true,
+      "minAgeDays": 60,
+      "targets": [
+        {
+          "path": "%PROGRAMDATA%\\IObit\\Driver Booster\\Backups",
+          "pattern": "*.dbb"
+        }
+      ]
+    },
+    {
+      "id": "prefetch",
+      "name": "Prefetch antiguo",
+      "desc": "Entradas de Prefetch de más de 30 días (programas que ya no usas). Desactivado por defecto: no acelera nada.",
+      "default": false,
+      "admin": true,
+      "minAgeDays": 30,
+      "targets": [
+        {
+          "path": "%WINDIR%\\Prefetch",
+          "pattern": "*.pf",
+          "recursive": false
+        }
+      ]
+    },
+    {
+      "id": "disk-patterns",
+      "name": "Búsqueda en todo el disco",
+      "desc": "Recorre las unidades elegidas en Ajustes buscando *.tmp, *.old, *.dmp, thumbs.db y otros patrones de basura, respetando las exclusiones.",
+      "default": true,
+      "special": "diskscan"
+    }
+  ]
+}
