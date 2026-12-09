@@ -1,7 +1,7 @@
 {
   "name": "limpiador-dico",
   "productName": "Dico PC Suite",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Dico PC Suite: limpieza, diagnóstico, discos, buscador de archivos, desinstalador, drivers, reparación de Windows, desbloquear archivos, monitor y copias para Windows.",
   "main": "src/main.js",
   "author": "Fernando Montouliu",

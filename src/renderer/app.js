@@ -57,7 +57,7 @@ let progressTarget = null;
 // Una sola barra: el titulo queda fijo; el detalle cambiante va al globito (title) de la barra
 function setBar(root, pct, detalle) {
   if (!root) return;
-  const bar = $('.pbar', root); if (!bar) return;
+  const bar = root.id === 'view-home' || root.classList.contains('hero') ? $('#heroBar') : $('.pbar', root); if (!bar) return;
   if (detalle) bar.title = detalle;
   if (pct == null) return;
   bar.classList.add('con-pct');
@@ -65,6 +65,7 @@ function setBar(root, pct, detalle) {
   const b = $('[data-ppct]', bar); if (b) b.textContent = `${Math.round(pct)}%`;
 }
 window.setBar = setBar;
+function ocultarHeroBar() { const hb = $('#heroBar'); if (!hb) return; hb.classList.add('hidden'); hb.classList.remove('con-pct'); hb.title = ''; $('[data-pbar]', hb).style.width = ''; $('[data-ppct]', hb).textContent = ''; }
 // Barra de avance de cada tarjeta del inicio (privacidad, registro, basura)
 function cardBar(group, pct, label) {
   const bar = $(`[data-cardbar="${group}"]`);
@@ -90,8 +91,12 @@ api.onProgress((p) => {
     const etapa = limpiando
       ? ({ privacy: 'Limpiando privacidad', junk: 'Borrando archivos basura', registry: 'Limpiando el registro' }[p.group] || 'Limpiando')
       : ({ privacy: 'Revisando privacidad', junk: 'Buscando archivos basura', registry: 'Revisando el registro' }[p.group] || 'Analizando');
-    $('#heroSub').textContent = p.total ? `${etapa}… ${Math.round(pct)}%` : `${etapa}…`;
-    $('#heroSub').title = txt;
+    $('#heroSub').textContent = `${etapa}…`;
+    // barra del Resumen: avance total de las tres etapas
+    const orden = ['privacy', 'junk', 'registry'], k = orden.indexOf(p.group);
+    const hb = $('#heroBar'); hb.classList.remove('hidden');
+    if (k >= 0 && p.total) setBar(hb.parentElement, ((k + pct / 100) / orden.length) * 100, txt);
+    else hb.title = txt;
   }
   // Puesta a punto: muestra el avance de cada paso en su propia lista
   if (state.tuRun && progressTarget !== $('#tuList')) {
@@ -436,7 +441,7 @@ $('#scanAll').addEventListener('click', async () => {
   await scanGroup('junk');
   $('#heroSub').textContent = 'Revisando el registro…';
   await scanRegistry();
-  state.busyAll = false; setScene('done'); lockUi(false);
+  state.busyAll = false; ocultarHeroBar(); setScene('done'); lockUi(false);
   const p = totalsOf('privacy'), j = totalsOf('junk'), rg = state.sel.registry.size;
   const total = p.count + j.count + rg;
   $('#heroTitle').textContent = total ? `${total.toLocaleString('es')} elementos para limpiar` : 'Todo limpio';
@@ -455,7 +460,7 @@ $('#cleanAll').addEventListener('click', async () => {
   const a = await cleanGroup('privacy', { ask: false });
   const b = await cleanGroup('junk', { ask: false });
   const c = await cleanRegistry({ ask: false });
-  state.busyAll = false; setScene('cleaned'); lockUi(false);
+  state.busyAll = false; ocultarHeroBar(); setScene('cleaned'); lockUi(false);
   $('#homeActions').classList.add('hidden');
   $('#heroTitle').textContent = 'Listo.';
   $('#heroSub').textContent = `${fmt((b && b.freed) || 0)} liberados · ${((a && a.deleted) || 0).toLocaleString('es')} rastros borrados · ${(c && c.deleted) || 0} entradas de registro eliminadas.`;
@@ -1440,7 +1445,7 @@ async function scanTuneup() {
   } catch (err) {
     progressTarget = null;
     list.innerHTML = `<div class="empty">Error: ${esc(err.message || err)}</div>`;
-  } finally { state.busyAll = false; state.tuRun = null; setScene('done'); lockUi(false); }
+  } finally { state.busyAll = false; ocultarHeroBar(); state.tuRun = null; setScene('done'); lockUi(false); }
 }
 $('#tuScan').addEventListener('click', scanTuneup);
 
@@ -1502,7 +1507,7 @@ $('#tuFix').addEventListener('click', async () => {
     }
   } catch (err) {
     res.push({ name: 'Error', ok: false, text: err.message || String(err) });
-  } finally { progressTarget = null; state.busyAll = false; state.tuRun = null; lockUi(false); }
+  } finally { progressTarget = null; state.busyAll = false; ocultarHeroBar(); state.tuRun = null; lockUi(false); }
   const afterScore = tuScore(d.penalties, done);
   setScene('cleaned');
   tu.data = null; tu.sel.clear(); updateTuTotals();
