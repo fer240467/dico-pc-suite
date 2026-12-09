@@ -230,7 +230,7 @@ async function unRemoveApps() {
 
 // El canal general de progreso escribe en el anillo de carga visible
 let progressSel = null;
-api.onProgress((p) => { if (progressSel) { const el = $(`${progressSel} [data-ptext]`); if (el) el.textContent = p.total ? `${p.text}  (${p.step}/${p.total})` : p.text; } });
+api.onProgress((p) => { if (progressSel) window.setBar($(progressSel), p.total ? Math.max(0, ((p.step - 1) / p.total) * 100) : null, p.total ? `${p.text}  (${p.step}/${p.total})` : p.text); });
 const progressInto = (sel) => { progressSel = sel; return () => { progressSel = null; }; };
 
 segTabs('data-untab', (t) => { un.tab = t; un.mode = 'list'; $('#unShowSys').parentElement.lastChild.textContent = t === 'apps' ? ' Mostrar apps esenciales' : ' Mostrar componentes del sistema'; unLoad(); });
@@ -255,8 +255,7 @@ const dup = { groups: null, sel: new Set(), busy: false };
 api.onFiles((p) => {
   const target = dup.busy ? '#dupList' : img.busy ? '#imgList' : null;
   if (!target) return;
-  const el = $(`${target} [data-ptext]`);
-  if (el) el.textContent = p.pct != null ? `${p.text}  ${p.pct}%` : `${p.text}${p.files ? ` · ${p.files.toLocaleString('es')} archivos` : ''}`;
+  window.setBar($(target), p.pct != null ? p.pct : null, p.pct != null ? p.text : `${p.text}${p.files ? ` · ${p.files.toLocaleString('es')} archivos` : ''}`);
 });
 function dupTotals() {
   const all = dup.groups ? dup.groups.flat() : [];

@@ -54,6 +54,17 @@ function confirmModal(title, bodyHtml, okText = 'Confirmar', cancelText = 'Cance
 }
 const progressHtml = (text) => `<div class="progress"><div class="ring"></div><span data-ptext>${esc(text)}</span><div class="pbar"><i data-pbar></i><b data-ppct></b></div></div>`;
 let progressTarget = null;
+// Una sola barra: el titulo queda fijo; el detalle cambiante va al globito (title) de la barra
+function setBar(root, pct, detalle) {
+  if (!root) return;
+  const bar = $('.pbar', root); if (!bar) return;
+  if (detalle) bar.title = detalle;
+  if (pct == null) return;
+  bar.classList.add('con-pct');
+  const i = $('[data-pbar]', bar); if (i) i.style.width = `${Math.max(3, Math.min(100, pct))}%`;
+  const b = $('[data-ppct]', bar); if (b) b.textContent = `${Math.round(pct)}%`;
+}
+window.setBar = setBar;
 // Barra de avance de cada tarjeta del inicio (privacidad, registro, basura)
 function cardBar(group, pct, label) {
   const bar = $(`[data-cardbar="${group}"]`);
@@ -69,19 +80,22 @@ api.onProgress((p) => {
   const pct = p.total ? Math.max(0, ((p.step - 1) / p.total) * 100) : 0;
   const txt = `${p.text}  (${p.step}/${p.total})`;
   if (progressTarget) {
-    const el = $('[data-ptext]', progressTarget); if (el) el.textContent = txt;
-    const b = $('[data-pbar]', progressTarget); if (b) b.style.width = `${Math.max(2, pct)}%`;
-    const pc = $('[data-ppct]', progressTarget); if (pc) pc.textContent = `${Math.round(pct)}%`;
+    setBar(progressTarget, p.total ? pct : null, txt);
   }
   // Avisos que llegan tarde no vuelven atrás una barra que ya terminó
   if (p.group) { const cb = $(`[data-cardbar="${p.group}"]`); if (cb && !cb.classList.contains('done')) cardBar(p.group, pct); }
-  if (state.busyAll) $('#heroSub').textContent = txt;
+  // Resumen: frase fija por etapa + porcentaje (sin rutas que cambian y saltan de renglon)
+  if (state.busyAll) {
+    const limpiando = $('#heroTitle').textContent.startsWith('Limpiando');
+    const etapa = limpiando
+      ? ({ privacy: 'Limpiando privacidad', junk: 'Borrando archivos basura', registry: 'Limpiando el registro' }[p.group] || 'Limpiando')
+      : ({ privacy: 'Revisando privacidad', junk: 'Buscando archivos basura', registry: 'Revisando el registro' }[p.group] || 'Analizando');
+    $('#heroSub').textContent = p.total ? `${etapa}… ${Math.round(pct)}%` : `${etapa}…`;
+    $('#heroSub').title = txt;
+  }
   // Puesta a punto: muestra el avance de cada paso en su propia lista
   if (state.tuRun && progressTarget !== $('#tuList')) {
-    const tl = $('#tuList'), el = $('[data-ptext]', tl), b = $('[data-pbar]', tl), pc = $('[data-ppct]', tl);
-    if (el) el.textContent = `${state.tuRun}: ${txt}`;
-    if (b) b.style.width = `${Math.max(2, pct)}%`;
-    if (pc) pc.textContent = `${Math.round(pct)}%`;
+    setBar($('#tuList'), p.total ? pct : null, `${state.tuRun}: ${txt}`);
   }
 });
 function lockUi(on) {
