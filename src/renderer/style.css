@@ -602,3 +602,4 @@ label.tb-tr:hover, .tb-pick:hover { background: #424856; }
   box-shadow: 0 0 8px rgba(110,231,255,.5); }
 .card-bar.done i { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 50%, rgba(0,0,0,.2)), #34d399; }
 @media (prefers-reduced-motion: reduce) { .pbar i, .pbar:not(.con-pct) i { animation: none; } }
+.hero .hero-bar { width: min(460px, 100%); margin: 4px 0 18px; }
