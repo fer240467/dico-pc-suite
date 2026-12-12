@@ -9,14 +9,21 @@
 - **Privacy / Privacidad:** [PRIVACY.md](PRIVACY.md) — this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 - **System changes / Cambios en el sistema:** the app requires administrator rights; every cleaning, registry or repair action is listed and must be confirmed by the user before it runs, and what is removed is backed up first (`.reg` export or moved folder). The installer includes an uninstaller (Settings → Apps).
 
-## Code signing policy
+## Unsigned binaries / Programa sin firma digital
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Release binaries are **not code-signed**. They are built automatically by [GitHub Actions](.github/workflows/build.yml) from the public source code in this repository.
 
-- Committers and reviewers: [fer240467](https://github.com/fer240467) (Fernando Montouliu)
-- Approvers: [fer240467](https://github.com/fer240467) (Fernando Montouliu)
+Because they are unsigned, Windows may show warnings:
 
-Release binaries are built automatically by [GitHub Actions](.github/workflows/build.yml) from this repository and every release is approved manually before signing.
+- **SmartScreen** ("Windows protected your PC"): click **More info** → **Run anyway**.
+- **Smart App Control**: if it is turned on, Windows blocks unsigned programs and Dico PC Suite will not run on that PC.
+- **Antivirus**: some engines may flag it as a false positive. Please report it to your antivirus vendor as a false positive.
+
+**Las versiones publicadas no tienen firma digital.** Se compilan automáticamente con GitHub Actions a partir del código público de este repositorio. Por eso Windows puede mostrar avisos:
+
+- **SmartScreen** ("Windows protegió su PC"): tocar **Más información** → **Ejecutar de todas formas**.
+- **Control inteligente de aplicaciones**: si está activado, Windows bloquea los programas sin firma y Dico PC Suite no se podrá abrir en esa PC.
+- **Antivirus**: algunos pueden marcarlo como falso positivo. Conviene reportarlo como falso positivo al fabricante del antivirus.
 
 ---
 

@@ -56,4 +56,4 @@ jobs:
             release/DicoPCSuite-Portable-*.exe
           body: |
             Dico PC Suite ${{ github.ref_name }} — built automatically by GitHub Actions from this repository.
-            See the README for the code signing policy and PRIVACY.md for privacy.
+            These binaries are not code-signed: see the README for how to get past the Windows warnings, and PRIVACY.md for privacy.
