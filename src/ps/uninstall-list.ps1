@@ -26,6 +26,35 @@ function Main-Exe([string]$d) {
   return $null
 }
 
+# Saca el dibujo de adentro del programa (PNG en base64). Los .ico de verdad los lee la app, con mejor calidad.
+Add-Type -AssemblyName System.Drawing
+function Icon-Png([string]$f) {
+  if (-not $f) { return $null }
+  try {
+    $s = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite'); $b = New-Object byte[] 4; [void]$s.Read($b, 0, 4); $s.Close()
+    if ($b[0] -eq 0 -and $b[1] -eq 0 -and $b[2] -eq 1) { return $null }
+    $ic = [Drawing.Icon]::ExtractAssociatedIcon($f)
+    $bmp = $ic.ToBitmap(); $m = New-Object IO.MemoryStream
+    $bmp.Save($m, [Drawing.Imaging.ImageFormat]::Png)
+    $r = [Convert]::ToBase64String($m.ToArray())
+    $m.Dispose(); $bmp.Dispose(); $ic.Dispose()
+    return $r
+  } catch { return $null }
+}
+# Icono que Windows Installer guarda para cada programa MSI (la clave es el GUID con los grupos dados vuelta)
+function Msi-Icon([string]$guid) {
+  if ($guid -notmatch '\{([0-9A-Fa-f]{8})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})-([0-9A-Fa-f]{12})\}') { return $null }
+  $rev = { param($s) $c = $s.ToCharArray(); [array]::Reverse($c); -join $c }
+  $pk = (& $rev $matches[1]) + (& $rev $matches[2]) + (& $rev $matches[3])
+  $tail = $matches[4] + $matches[5]
+  for ($i = 0; $i -lt 16; $i += 2) { $pk += $tail[$i + 1]; $pk += $tail[$i] }
+  foreach ($h in 'HKEY_LOCAL_MACHINE\SOFTWARE\Classes\Installer\Products\', 'HKEY_CURRENT_USER\SOFTWARE\Microsoft\Installer\Products\') {
+    $i = [string](Get-ItemProperty -LiteralPath ('Registry::' + $h + $pk)).ProductIcon
+    if ($i -and (Test-Path -LiteralPath $i -PathType Leaf)) { return $i }
+  }
+  return $null
+}
+
 $roots = @(
   @('HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'Equipo'),
   @('HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'Equipo (32 bits)'),
@@ -46,6 +75,7 @@ $out = foreach ($r in $roots) {
     $loc = [string]$k.GetValue('InstallLocation')
     $di = [string]$k.GetValue('DisplayIcon')
     $icon = Exe-From $di
+    if (-not $icon) { $icon = Msi-Icon ($k.PSChildName + $un) }
     if (-not $icon -and $loc) { $icon = Main-Exe ([Environment]::ExpandEnvironmentVariables($loc.Trim().Trim('"'))) }
     if (-not $icon) { $icon = Exe-From $un }
     $date = [string]$k.GetValue('InstallDate')
@@ -54,7 +84,7 @@ $out = foreach ($r in $roots) {
     [ordered]@{
       key = $k.Name; name = $name.Trim(); clean = (Clean-Name $name); publisher = ([string]$k.GetValue('Publisher')).Trim(); version = $ver
       date = $date; size = if ($sz) { [double]$sz * 1024 } else { 0 }; location = $loc; displayIcon = $di
-      uninstall = $un; quiet = $qun; scope = $r[1]; icon = $icon
+      uninstall = $un; quiet = $qun; scope = $r[1]; icon = $icon; iconPng = (Icon-Png $icon)
     }
   }
 }

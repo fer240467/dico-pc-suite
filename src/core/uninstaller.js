@@ -55,7 +55,7 @@ async function withIcons(list, getIcon, field) {
   const worker = async () => {
     while (i < list.length) {
       const it = list[i++];
-      if (it[field]) it.iconUrl = await getIcon(it[field]).catch(() => null);
+      if (it[field] && !it.iconUrl) it.iconUrl = await getIcon(it[field]).catch(() => null);
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
@@ -64,7 +64,7 @@ async function withIcons(list, getIcon, field) {
 
 async function list(getIcon) {
   const r = await powershell(['-File', psScript('uninstall-list.ps1')]);
-  const items = parseJson(r.stdout, r.stderr).map((p) => ({ ...p, essential: ESSENTIAL.some((re) => re.test(p.name)) }));
+  const items = parseJson(r.stdout, r.stderr).map(({ iconPng, ...p }) => ({ ...p, iconUrl: iconPng ? `data:image/png;base64,${iconPng}` : null, essential: ESSENTIAL.some((re) => re.test(p.name)) }));
   items.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
   programs = new Map(items.map((p) => [p.key, p]));
   return withIcons(items, getIcon, 'icon');
