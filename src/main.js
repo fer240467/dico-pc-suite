@@ -211,7 +211,7 @@ ipcMain.handle('drivers:nvidia', guard(async () => {
   if (err) throw new Error(err);
   return file;
 }));
-ipcMain.handle('startup:scan', guard(() => startup.scan(async (p) => (await app.getFileIcon(p, { size: 'normal' })).toDataURL())));
+ipcMain.handle('startup:scan', guard(() => startup.scan((p) => fileIcon(p))));
 ipcMain.handle('startup:set', guard((_e, id, on) => startup.setEnabled(id, on)));
 ipcMain.handle('optimize:scan', guard(() => optimize.scan(progress)));
 ipcMain.handle('disks:list', guard(() => disks.list()));
@@ -219,6 +219,30 @@ ipcMain.handle('finder:status', guard(() => inWorker('finder', 'status')));
 ipcMain.handle('finder:index', guard((_e, drives) => timed('Indexar buscador', () => inWorker('finder', 'build', [drives, '__progress__'], (p) => win && win.webContents.send('finder:progress', p)))()));
 ipcMain.handle('finder:cancel', guard(() => inWorker('finder', 'cancel')));
 ipcMain.handle('finder:search', guard((_e, q, drives, opts) => inWorker('finder', 'search', [q, drives, opts])));
+// Buscar DENTRO de los archivos: un proceso por búsqueda; cancelar o buscar otra cosa lo cierra.
+let inside = null;
+function stopInside() {
+  if (!inside) return;
+  const { worker, resolve } = inside; inside = null;
+  worker.terminate(); resolve({ cancelled: true });
+}
+ipcMain.handle('finder:insideCancel', guard(async () => stopInside()));
+ipcMain.handle('finder:inside', guard((_e, id, o) => timed('Buscar dentro de los archivos', () => new Promise((resolve, reject) => {
+  stopInside();
+  const general = !o.folder;
+  const roots = general ? (o.drives || []).filter((d) => /^[A-Z]$/.test(d)).map((d) => `${d}:\\`) : [String(o.folder)];
+  const file = path.join(__dirname, 'core', 'content-worker.js').replace(/app\.asar(?!\.unpacked)/, 'app.asar.unpacked');
+  const worker = new Worker(file, { workerData: { query: o.query, type: o.type, roots, general } });
+  const me = inside = { worker, resolve };
+  const end = (fn, v) => { if (inside !== me) return; inside = null; worker.terminate(); fn(v); };
+  worker.on('message', (m) => {
+    if (inside !== me) return;
+    if (m.progress) { if (win) win.webContents.send('finder:insideProgress', { id, ...m.progress }); return; }
+    m.ok ? end(resolve, m.data) : end(reject, new Error(m.error));
+  });
+  worker.on('error', (err) => end(reject, err));
+  worker.on('exit', () => end(reject, new Error('La búsqueda se interrumpió. Probá de nuevo.')));
+}))()));
 // Buscador: manda un archivo o carpeta a la Papelera (nunca borra definitivo). Protege Windows y raíces de disco.
 ipcMain.handle('finder:trash', guard(async (_e, p) => {
   const full = path.resolve(String(p || ''));
@@ -306,7 +330,16 @@ ipcMain.handle('sysbackup:unschedule', guard(() => sysbackup.unschedule()));
 ipcMain.handle('sysbackup:scheduleInfo', guard(() => sysbackup.scheduleInfo()));
 
 // ---------- Herramientas traídas de DeepClean ----------
-const fileIcon = async (p) => (await app.getFileIcon(p, { size: 'normal' })).toDataURL();
+// Para un .ico Windows devuelve la hoja en blanco del "tipo de archivo": hay que abrir el dibujo (los de C:\Windows\Installer a veces no tienen extensión).
+async function fileIcon(p) {
+  if (/^(\.ico)?$/i.test(path.extname(p))) {
+    const st = await fs.promises.stat(p);
+    const b = st.size <= 3 * 1024 * 1024 ? await fs.promises.readFile(p) : Buffer.alloc(0);
+    if (b.length > 22 && b.readUInt32LE(0) === 0x00010000) return `data:image/x-icon;base64,${b.toString('base64')}`;
+    return null;
+  }
+  return (await app.getFileIcon(p, { size: 'normal' })).toDataURL();
+}
 const tool = (channel) => (p) => win && win.webContents.send(channel, p);
 ipcMain.handle('uninst:list', guard(() => uninstaller.list(fileIcon)));
 ipcMain.handle('uninst:restorePoint', guard((_e, name) => uninstaller.createRestorePoint(name)));

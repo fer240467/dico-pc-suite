@@ -71,7 +71,7 @@ function unRender() {
   if (!un.progs) return;
   const items = unFiltered(un.progs, (p) => p.name, (p) => p.publisher);
   const hidden = un.progs.filter((p) => p.essential).length;
-  $('#unTotal').innerHTML = `<b>${items.length}</b> programas${!$('#unShowSys').checked && hidden ? ` · ${hidden} del sistema ocultos` : ''}${un.sel ? ` · elegido: <b>${esc(un.progs.find((p) => p.key === un.sel)?.name || '')}</b>` : ''}`;
+  $('#unTotal').innerHTML = `<b>${items.length}</b> programas${!$('#unShowSys').checked && hidden ? ` · ${hidden} del sistema, ocultos` : ''}${un.sel ? ` · elegido: <b>${esc(un.progs.find((p) => p.key === un.sel)?.name || '')}</b>` : ''}`;
   $('#unGo').textContent = 'Desinstalar';
   $('#unGo').className = 'primary';
   $('#unGo').disabled = $('#unScan').disabled = un.busy || !un.sel;

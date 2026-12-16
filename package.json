@@ -1,7 +1,7 @@
 {
   "name": "limpiador-dico",
   "productName": "Dico PC Suite",
-  "version": "2.3.5",
+  "version": "2.4.3",
   "description": "Dico PC Suite: limpieza, diagnóstico, discos, buscador de archivos, desinstalador, drivers, reparación de Windows, desbloquear archivos, monitor y copias para Windows.",
   "main": "src/main.js",
   "author": "Fernando Montouliu",
@@ -11,6 +11,7 @@
     "dist": "electron-builder --win"
   },
   "dependencies": {
+    "pdfjs-dist": "4.10.38",
     "three": "0.160.0"
   },
   "devDependencies": {
@@ -26,13 +27,18 @@
     "files": [
       "src/**/*",
       "!src/bin/**/*.pdb",
+      "!node_modules/pdfjs-dist/**",
+      "node_modules/pdfjs-dist/{package.json,LICENSE}",
+      "node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.mjs",
+      "node_modules/pdfjs-dist/cmaps/**",
       "package.json"
     ],
     "asarUnpack": [
       "src/ps/**",
       "src/rules/**",
       "src/bin/**",
-      "src/core/**"
+      "src/core/**",
+      "node_modules/pdfjs-dist/**"
     ],
     "win": {
       "target": [

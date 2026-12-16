@@ -604,3 +604,47 @@ label.tb-tr:hover, .tb-pick:hover { background: #424856; }
 @media (prefers-reduced-motion: reduce) { .pbar i, .pbar:not(.con-pct) i { animation: none; } }
 .hero .hero-bar { width: min(460px, 100%); margin: 4px 0 18px; }
 .fd-bar { width: min(520px, 100%); margin: 4px 0 8px; }
+
+/* Buscador: buscar dentro de los archivos */
+.fd-inside { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 30px; margin-bottom: 6px; }
+.fd-in-opts { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.fd-in-opts.hidden { display: none; }
+.fd-folder { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-in-status { font-size: 12px; margin-bottom: 6px; }
+.fd-in-status:empty { display: none; }
+.fd-group { font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 10px 4px; }
+.fd-snip { font-size: 12px; line-height: 1.4; margin-top: 3px; overflow-wrap: anywhere; user-select: text; }
+
+/* Buscador compacto: casi todo el alto es para la lista */
+#view-finder { gap: 8px; }
+#view-finder .view-head { align-items: center; }
+#view-finder .view-head h2 { margin: 0; font-size: 20px; white-space: nowrap; }
+#view-finder .head-actions .primary, #view-finder .head-actions .ghost { padding: 6px 16px; font-size: 13px; }
+#view-finder .fd-drive { padding: 4px 9px; }
+#view-finder .fd-search, #view-finder .fd-inside, #view-finder .fd-bar { margin: 0; flex-shrink: 0; }
+#view-finder .fd-search input, #view-finder .fd-search select { padding-top: 7px; padding-bottom: 7px; }
+#view-finder .fd-bar { height: 22px; }
+.fd-info { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 12px; line-height: 1.4; flex: none; }
+.fd-info span:empty { display: none; }
+.fd-info:not(:has(span:not(:empty))) { display: none; }
+#view-finder .list { gap: 1px; }
+#view-finder .fd-row { padding: 4px 10px; }
+#view-finder .fd-group { padding: 4px 10px 2px; }
+#view-finder .fd-snip { margin-top: 1px; }
+/* Los botones aparecen encima al pasar el mouse: así no reservan un hueco a la derecha */
+#view-finder .fd-row { position: relative; flex: none; }
+#view-finder .fd-act { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 4px; border-radius: 11px; background: #10162a; pointer-events: none; }
+#view-finder .fd-row:hover .fd-act, #view-finder .fd-act:focus-within { opacity: 1; pointer-events: auto; }
+#view-finder .fd-snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+/* Pantallas bajas (1024x768): vista previa en un renglón */
+@media (max-height: 800px) { #view-finder .fd-snip { display: block; white-space: nowrap; text-overflow: ellipsis; } }
+
+/* Iconos del menú: de colores y con volumen (dibujos propios en SVG; los degradados están en index.html) */
+.ico-defs { position: absolute; }
+.nav .ico { width: 24px; opacity: 1; }
+.nav .ico svg { width: 24px; height: 24px; stroke: none; overflow: visible; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,.55)); transition: transform .2s; }
+.nav:hover .ico svg, .nav.active .ico svg { transform: translateY(-1px) scale(1.1); }
+
+/* Desinstalar: el resumen de abajo usa dos renglones en vez de cortarse */
+#unTotal { white-space: normal; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 1100px) { #view-uninstall .bar { padding: 10px 14px; gap: 12px; } #view-uninstall .bar button { padding: 9px 14px; } #view-uninstall .bar .head-actions { gap: 8px; } }

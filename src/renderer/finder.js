@@ -39,8 +39,8 @@ function renderDrives() {
     return `<label class="fd-drive ${sel.has(L) ? 'on' : ''}">
       <input type="checkbox" data-l="${L}" ${sel.has(L) ? 'checked' : ''}>
       <b>${esc(d.letter)}</b> <span>${esc(d.label || (d.system ? 'Windows' : 'Disco'))}</span>
-      <span class="disk-tag ${d.kind}">${esc(KIND[d.kind] || '')}</span>
-      <small class="${i && ageMs(i.builtAt) > 7 * DAY ? 'old' : i && ageMs(i.builtAt) > DAY ? 'stale' : ''}" title="${i ? 'Indexado el ' + fmtDate(i.builtAt) : ''}">${i ? `${i.count.toLocaleString('es')} elementos · indexado ${hace(i.builtAt)}` : 'Sin indexar'}</small>
+      ${d.kind === 'interno' ? '' : `<span class="disk-tag ${d.kind}">${esc(KIND[d.kind] || '')}</span>`}
+      <small class="${i && ageMs(i.builtAt) > 7 * DAY ? 'old' : i && ageMs(i.builtAt) > DAY ? 'stale' : ''}" title="${i ? i.count.toLocaleString('es') + ' archivos y carpetas · indexado el ' + fmtDate(i.builtAt) : ''}">${i ? `${i.count.toLocaleString('es')} · ${hace(i.builtAt)}` : 'Sin indexar'}</small>
     </label>`;
   }).join('') || '<span class="muted">No se encontraron discos.</span>';
   $$('#fdDrives input').forEach((cb) => cb.addEventListener('change', () => {
@@ -69,6 +69,8 @@ async function buildIndex(drives, bg = false) {
   if (!r.ok) { $('#fdStatus').textContent = r.error === 'Cancelado' ? 'Indexado cancelado.' : 'Error: ' + r.error; await loadDrives(); return; }
   const tot = r.data.reduce((s, x) => s + x.count, 0);
   $('#fdStatus').textContent = `${bg ? 'Índice actualizado solo' : 'Listo'}: ${tot.toLocaleString('es')} archivos y carpetas indexados.`;
+  const dicho = $('#fdStatus').textContent;
+  setTimeout(() => { if ($('#fdStatus').textContent === dicho) $('#fdStatus').textContent = ''; }, 8000);
   if (!bg) toast('Índice listo. Ya podés buscar.', 3000);
   await loadDrives();
   doSearch();
@@ -109,7 +111,7 @@ function hl(text, tokens) {
 
 async function doSearch() {
   const q = $('#fdQuery').value.trim();
-  const list = $('#fdList');
+  const list = namesBox();
   const ready = [...sel].filter((L) => idx[L]);
   const filtro = $('#fdExt').value.trim() || $('#fdType').value !== 'all';
   if (!q && !filtro) { list.innerHTML = `<div class="empty">${ready.length ? 'Escribí parte del nombre. Podés poner varias palabras (<b>raul mp4</b>) o una extensión con punto (<b>.pdf</b>, <b>factura .pdf</b>, <b>*.exe</b>).' : 'Marcá un disco y tocá <b>Indexar</b>.'}</div>`; $('#fdCount').textContent = ''; return; }
@@ -118,31 +120,36 @@ async function doSearch() {
   const ext = $('#fdExt').value.trim();
   const type = ext ? 'ext:' + ext : $('#fdType').value;
   const r = await api.finderSearch(q, ready, { type });
-  if (my !== seq) return;               // llegó una búsqueda más nueva
+  if (my !== seq || !list.isConnected) return;               // llegó una búsqueda más nueva
   if (!r.ok) { list.innerHTML = `<div class="empty">Error: ${esc(r.error)}</div>`; return; }
   const { results, total, capped, ms } = r.data;
   const tokens = q.toLowerCase().split(/\s+/);
   $('#fdCount').textContent = total ? `${capped ? 'Más de ' : ''}${total.toLocaleString('es')} resultado${total === 1 ? '' : 's'} · ${ms} ms${total > results.length ? ` · se muestran los ${results.length} mejores` : ''}` : '';
-  list.innerHTML = results.length ? results.map((x, i) => {
+  list.innerHTML = (inOn ? '<div class="fd-group">Por nombre</div>' : '') + (results.length ? results.map((x) => rowHtml(x, tokens)).join('') : '<div class="empty">No se encontró nada con ese nombre.</div>');
+  $$('.fd-row', list).forEach((row, i) => wireRow(row, results[i]));
+}
+
+function rowHtml(x, tokens) {
     const cut = x.path.lastIndexOf('\\');
     const name = x.path.slice(cut + 1), dir = x.path.slice(0, cut) || x.path;
-    return `<div class="fd-row ${x.missing ? 'gone' : ''}" data-i="${i}" title="${esc(x.path)}">
+    return `<div class="fd-row ${x.missing ? 'gone' : ''}" title="${esc(x.path)}">
       <span class="fd-ico${isImg(x) ? ' fd-thumb' : ''}">${icon(x)}</span>
-      <div class="fd-main"><div class="fd-name">${hl(name, tokens)}</div><div class="fd-dir">${hl(dir, tokens)}</div></div>
+      <div class="fd-main"><div class="fd-name">${hl(name, tokens)}</div><div class="fd-dir">${hl(dir, tokens)}</div>${x.snippet ? `<div class="fd-snip" title="${esc(x.snippet)}">${hlSnippet(x.snippet, x.terms)}</div>` : ''}</div>
       <span class="fd-meta">${x.missing ? 'Ya no existe' : `${x.isDir ? '' : fmt(x.size || 0)}<br>${fmtDate(x.mtime)}`}</span>
       <span class="fd-act"><button class="ghost sm" data-open>Abrir</button><button class="ghost sm" data-show>Mostrar</button><button class="ghost sm fd-del" data-del title="Enviar a la Papelera">Borrar</button></span>
     </div>`;
-  }).join('') : '<div class="empty">No se encontró nada con ese nombre.</div>';
-  // Miniaturas de las imágenes, a medida que aparecen en pantalla
-  const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+}
+
+// Miniaturas de las imágenes, a medida que aparecen en pantalla
+const thumbs = new IntersectionObserver((ents) => ents.forEach((en) => {
     if (!en.isIntersecting) return;
-    io.unobserve(en.target);
-    const x = results[en.target.closest('.fd-row').dataset.i];
-    api.thumb(x.path).then((t) => { if (t.ok && t.data) en.target.innerHTML = `<img src="${esc(t.data)}" alt="">`; });
-  }), { root: list });
-  $$('.fd-thumb', list).forEach((el) => io.observe(el));
-  $$('.fd-row', list).forEach((row) => {
-    const x = results[row.dataset.i];
+    thumbs.unobserve(en.target);
+    api.thumb(en.target.dataset.path).then((t) => { if (t.ok && t.data) en.target.innerHTML = `<img src="${esc(t.data)}" alt="">`; });
+}), { root: $('#fdList') });
+
+function wireRow(row, x) {
+    const th = $('.fd-thumb', row);
+    if (th) { th.dataset.path = x.path; thumbs.observe(th); }
     $('[data-open]', row).onclick = () => api.openPath(x.path);
     $('[data-show]', row).onclick = () => api.reveal(x.path);
     row.ondblclick = () => api.openPath(x.path);
@@ -162,11 +169,107 @@ async function doSearch() {
       $$('button', row).forEach((b) => { b.disabled = true; });
       toast(`${esc(nm)} enviado a la Papelera${r.data.size ? ' · ' + fmt(r.data.size) : ''}.`, 4000);
     };
-  });
 }
 
+// ---------- Buscar dentro de los archivos ----------
+let inOn = false, inFolder = '', inId = 0, inBusy = false;
+try { inOn = localStorage.getItem('finderInside') === '1'; inFolder = localStorage.getItem('finderInsideFolder') || ''; } catch { /* sin guardar */ }
+
+// La lista tiene dos partes: lo encontrado adentro (arriba) y lo encontrado por nombre (abajo)
+function namesBox() {
+  if (!$('#fdNames')) $('#fdList').innerHTML = '<div id="fdIn"></div><div id="fdNames"></div>';
+  return $('#fdNames');
+}
+// Igual que hl() pero sin importar los acentos: "camion" marca "camión"
+function hlSnippet(text, terms) {
+  const low = text.replace(/[\u00c0-\u024f]/g, (c) => c.normalize('NFD')[0]).toLowerCase();
+  const on = new Uint8Array(text.length);
+  for (const t of terms) for (let i = low.indexOf(t); i >= 0; i = low.indexOf(t, i + t.length)) on.fill(1, i, i + t.length);
+  let out = '', i = 0;
+  while (i < text.length) {
+    let j = i; while (j < text.length && on[j] === on[i]) j++;
+    out += on[i] ? `<mark>${esc(text.slice(i, j))}</mark>` : esc(text.slice(i, j));
+    i = j;
+  }
+  return out;
+}
+function renderInside() {
+  $('#fdInside').checked = inOn;
+  $('#fdInOpts').classList.toggle('hidden', !inOn);
+  $('#fdFolder').textContent = inFolder || 'Discos marcados';
+  $('#fdFolder').title = inFolder || 'Elegir una carpeta (mucho más rápido que todo el disco)';
+  $('#fdFolderX').classList.toggle('hidden', !inFolder);
+  $('#fdGo').disabled = inBusy;
+  $('#fdStop').classList.toggle('hidden', !inBusy);
+  $('#fdInBar').classList.toggle('hidden', !inBusy);
+}
+// Al cambiar la búsqueda, lo encontrado adentro ya no corresponde: se corta y se limpia
+function resetInside() {
+  inId++;
+  if (inBusy) { inBusy = false; api.finderInsideCancel(); }
+  namesBox(); $('#fdIn').innerHTML = '';
+  $('#fdInStatus').textContent = inOn && $('#fdQuery').value.trim() ? 'Apretá Enter o "Buscar adentro" para buscar también en el texto de los archivos.' : '';
+  renderInside();
+}
+async function searchInside() {
+  const q = $('#fdQuery').value.trim();
+  if (!inOn) return;
+  resetInside();
+  if (!q) { $('#fdInStatus').textContent = 'Escribí qué querés buscar. Con comillas busca la frase exacta: "contrato de alquiler".'; return; }
+  if (!inFolder && !sel.size) { $('#fdInStatus').textContent = 'Marcá al menos un disco o elegí una carpeta.'; return; }
+  const ext = $('#fdExt').value.trim(), me = inId;
+  inBusy = true; renderInside();
+  $('#fdInStatus').textContent = 'Buscando dentro de los archivos…';
+  $('#fdInBar').classList.remove('con-pct'); $('[data-ppct]', $('#fdInBar')).textContent = '';
+  const r = await api.finderInside(me, { query: q, type: ext ? 'ext:' + ext : $('#fdType').value, folder: inFolder, drives: [...sel] });
+  if (me !== inId) return;
+  inBusy = false; renderInside();
+  const hits = $$('#fdIn .fd-row').length;
+  const n = (v, uno, varios) => `${v.toLocaleString('es')} ${v === 1 ? uno : varios}`;
+  if (!r.ok) { $('#fdInStatus').textContent = r.error; return; }
+  const d = r.data;
+  if (d.cancelled) { $('#fdInStatus').textContent = `Búsqueda detenida: ${n(hits, 'archivo encontrado', 'archivos encontrados')} hasta ahí.`; return; }
+  const no = [d.empty && n(d.empty, 'PDF escaneado (es una foto, sin texto)', 'PDF escaneados (son fotos, sin texto)'),
+    d.cloud && n(d.cloud, 'archivo que está solo en la nube', 'archivos que están solo en la nube'),
+    d.big && n(d.big, 'archivo demasiado grande', 'archivos demasiado grandes'),
+    d.failed && n(d.failed, 'archivo dañado, en uso o con contraseña', 'archivos dañados, en uso o con contraseña')].filter(Boolean);
+  $('#fdInStatus').textContent = `${d.hits ? n(d.hits, 'archivo tiene', 'archivos tienen') : 'Ningún archivo tiene'} ese texto adentro · ${n(d.done, 'archivo revisado', 'archivos revisados')} en ${Math.max(1, Math.round(d.ms / 1000))} s.`
+    + (d.capped ? ' Hay más: se muestran los primeros que aparecieron.' : '') + (no.length ? ` No se pudo leer: ${no.join(', ')}.` : '');
+}
+api.onFinderInside((p) => {
+  if (p.id !== inId) return;
+  if (p.hit) {
+    const box = $('#fdIn');
+    if (!box.firstChild) box.innerHTML = '<div class="fd-group">Dentro de los archivos</div>';
+    box.insertAdjacentHTML('beforeend', rowHtml(p.hit, []));
+    wireRow(box.lastElementChild, p.hit);
+    return;
+  }
+  if (!inBusy) return;   // los últimos encontrados pueden llegar después del final: esos sí se muestran (arriba)
+  const bar = $('#fdInBar'), pct = p.stage === 'read' && p.files ? Math.round(p.done / p.files * 100) : 0;
+  bar.classList.toggle('con-pct', p.stage === 'read');
+  $('[data-pbar]', bar).style.width = p.stage === 'read' ? Math.max(3, pct) + '%' : '';
+  $('[data-ppct]', bar).textContent = p.stage === 'read' ? `${pct}% · ${p.done.toLocaleString('es')} de ${p.files.toLocaleString('es')}` : `${p.found.toLocaleString('es')} archivos para leer`;
+  bar.title = p.current || '';
+  $('#fdInStatus').textContent = p.stage === 'read' ? `Leyendo archivos… ${p.hits} con ese texto.` : 'Juntando los archivos que se pueden leer…';
+});
+function saveInside() { try { localStorage.setItem('finderInside', inOn ? '1' : '0'); localStorage.setItem('finderInsideFolder', inFolder); } catch { /* nada */ } }
+$('#fdInside').addEventListener('change', (e) => { inOn = e.target.checked; saveInside(); resetInside(); doSearch(); });
+$('#fdFolder').addEventListener('click', async () => {
+  const r = await api.pickFolder('Buscar dentro de los archivos de esta carpeta');
+  if (r.ok && r.data) { inFolder = r.data; saveInside(); resetInside(); }
+});
+$('#fdFolderX').addEventListener('click', () => { inFolder = ''; saveInside(); resetInside(); });
+$('#fdGo').addEventListener('click', searchInside);
+$('#fdStop').addEventListener('click', () => api.finderInsideCancel());
+$('#fdQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchInside(); });
+$('#fdQuery').addEventListener('input', resetInside);
+$('#fdExt').addEventListener('input', resetInside);
+$('#fdType').addEventListener('change', resetInside);
+renderInside();
+
 $('#fdQuery').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(doSearch, 120); });
-$('#fdQuery').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; doSearch(); } });
+$('#fdQuery').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; resetInside(); doSearch(); } });
 $('#fdType').addEventListener('change', () => { $('#fdExt').value = ''; doSearch(); });
 $('#fdExt').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(doSearch, 200); });
 $('#fdIndex').addEventListener('click', buildIndex);
