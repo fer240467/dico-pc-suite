@@ -51,10 +51,11 @@ function segTabs(attr, onChange) {
 // =====================================================================
 const un = { tab: 'programs', mode: 'list', progs: null, apps: null, sel: null, left: null, leftSel: new Set(), appSel: new Set(), busy: false, prog: null };
 
+const fold = (s) => String(s).toLowerCase().replace(/[\u00c0-\u024f]/g, (c) => c.normalize('NFD')[0]);
 function unFiltered(items, nameOf, extraOf) {
-  const q = $('#unSearch').value.trim().toLowerCase();
+  const q = fold($('#unSearch').value.trim());
   const showSys = $('#unShowSys').checked;
-  return items.filter((i) => (showSys || !i.essential) && (!q || nameOf(i).toLowerCase().includes(q) || (extraOf(i) || '').toLowerCase().includes(q)));
+  return items.filter((i) => (showSys || !i.essential) && (!q || fold(nameOf(i)).includes(q) || fold(extraOf(i) || '').includes(q)));
 }
 const iconHtml = (url, name) => url ? `<img class="tb-icon" src="${esc(url)}" alt="">` : `<span class="tb-icon letter">${esc((name || '?').trim().charAt(0).toUpperCase())}</span>`;
 

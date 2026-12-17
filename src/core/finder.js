@@ -16,13 +16,14 @@ const SKIP = new Set(['$recycle.bin', 'system volume information', '$windows.~bt
 const mem = new Map();
 let cancelled = false;
 
+const fold = (s) => String(s).toLowerCase().replace(/[\u00c0-\u024f]/g, (c) => c.normalize('NFD')[0]);
 const letterOf = (d) => String(d).trim().slice(0, 1).toUpperCase();
 
 function pack(list, dirsArr, builtAt) {
   const starts = new Int32Array(list.length);
   let pos = 0;
   for (let i = 0; i < list.length; i++) { starts[i] = pos; pos += list[i].length + 1; }
-  return { orig: list, low: list.join('\n').toLowerCase() + '\n', starts, dirs: Uint8Array.from(dirsArr), builtAt, count: list.length };
+  return { orig: list, low: fold(list.join('\n')) + '\n', starts, dirs: Uint8Array.from(dirsArr), builtAt, count: list.length };
 }
 
 async function save(L, list, dirsArr, builtAt) {
@@ -109,7 +110,7 @@ function lineOf(starts, pos) {
 
 async function search(query, drives, { type = 'all', limit = 300 } = {}) {
   // El * se toma como "cualquier cosa": "a*.pdf" = "a .pdf"
-  const raw = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const raw = fold(query || '').split(/\s+/).filter(Boolean);
   const nameOnly = [], exact = [];
   raw.filter((t) => t.includes('*')).forEach((t) => t.split('*').forEach((x) => { if (x && !x.startsWith('.')) nameOnly.push(x); }));
   let tokens = raw.join(' ').replace(/\*/g, ' ').split(/\s+/).filter(Boolean);
