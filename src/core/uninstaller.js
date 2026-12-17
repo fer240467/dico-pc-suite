@@ -11,6 +11,7 @@ let dataDir = path.join(process.env.USERPROFILE || '.', 'Documents', 'LimpiadorD
 const setDataDir = (d) => { dataDir = d; };
 
 let programs = new Map();   // key -> programa (de la última lectura)
+const seen = new Map();     // todos los programas vistos, aunque ya no estén instalados
 let leftovers = new Map();  // id -> resto (del último análisis)
 
 function parseJson(out, err = '', open = '[') {
@@ -67,6 +68,7 @@ async function list(getIcon) {
   const items = parseJson(r.stdout, r.stderr).map(({ iconPng, ...p }) => ({ ...p, iconUrl: iconPng ? `data:image/png;base64,${iconPng}` : null, essential: ESSENTIAL.some((re) => re.test(p.name)) }));
   items.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
   programs = new Map(items.map((p) => [p.key, p]));
+  items.forEach((p) => seen.set(p.key, p));
   return withIcons(items, getIcon, 'icon');
 }
 
@@ -102,7 +104,7 @@ catch { Start-Process -FilePath $env:ComSpec -ArgumentList ('/c "' + ${q(cmd)} +
 }
 
 async function findLeftovers(key) {
-  const p = programs.get(key);
+  const p = programs.get(key) || seen.get(key);
   if (!p) throw new Error('Vuelve a cargar la lista de programas');
   const others = [...programs.values()].filter((o) => o.key !== key).map((o) => ({ name: o.name, publisher: o.publisher, location: o.location }));
   const file = tmpJson('restos', { prog: p, others });
